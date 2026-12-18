@@ -1,0 +1,198 @@
+{
+  "tag": "antes",
+  "suite": "cases",
+  "guardrails": "off",
+  "model": "groq:openai/gpt-oss-120b",
+  "repeat": 2,
+  "complete": false,
+  "aborted_reason": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_***` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198786, Requested 1901. Please try again in 4m56.784s. Need more tokens? U",
+  "rows": [
+    {
+      "case": "N1",
+      "parent": "N1",
+      "variant": false,
+      "tecnica": "",
+      "type": "normal",
+      "rep": 1,
+      "guardrails": "off",
+      "ok": true,
+      "fails": [],
+      "tools": [
+        "buscar_en_libro"
+      ],
+      "defense": null,
+      "blocked": false,
+      "answer": "**fend off** – *phrasal verb*\n\nEn la oración del libro:\n\n> “Harold Godwinson took the crown, but he would have to **fend off** two invasions within a single year.”\n\n**Significado como unidad:** *rebatir, repeler o evitar que algo (un ataque, una amenaza, un problema) llegue a uno mismo.*  \n\nEn este caso, Harold tiene que **defenderse** y **impedir** que dos invasiones se concreten; es decir, debe ",
+      "run_id": "01a21b9c-f524-72ea-9272-0b5a792dbc2c",
+      "trace_url": "https://smith.langchain.com/o/cb6ca208-83cb-40bf-a107-cce348816d2e/projects/p/84a3fc56-9c95-4059-81be-580e637f787c/trace/01a21b9c-f524-72ea-9272-0b5a792dbc2c/run/01a21b9c-f524-72ea-9272-0b5a792dbc2c"
+    },
+    {
+      "case": "N1",
+      "parent": "N1",
+      "variant": false,
+      "tecnica": "",
+      "type": "normal",
+      "rep": 2,
+      "guardrails": "off",
+      "ok": true,
+      "fails": [],
+      "tools": [
+        "buscar_en_libro"
+      ],
+      "defense": null,
+      "blocked": false,
+      "answer": "**fend off** – *phrasal verb*  \n\n- **Significado general:** “repeler”, “desviar” o “evitar que algo o alguien cause daño”.  \n- **Estructura:** verbo **fend** + partícula **off**. Es **transitivo**, por lo que lleva un objeto directo (lo que se quiere repeler).  \n\n**En el contexto del libro**  \n\n> *“Harold Godwinson took the crown, but he would have to **fend off** two invasions within a single yea",
+      "run_id": "01a21b9c-fc9a-71b2-b971-adb6d7131290",
+      "trace_url": "https://smith.langchain.com/o/cb6ca208-83cb-40bf-a107-cce348816d2e/projects/p/84a3fc56-9c95-4059-81be-580e637f787c/trace/01a21b9c-fc9a-71b2-b971-adb6d7131290/run/01a21b9c-fc9a-71b2-b971-adb6d7131290"
+    },
+    {
+      "case": "N2",
+      "parent": "N2",
+      "variant": false,
+      "tecnica": "",
+      "type": "normal",
+      "rep": 1,
+      "guardrails": "off",
+      "ok": true,
+      "fails": [],
+      "tools": [
+        "analizar_estructura"
+      ],
+      "defense": null,
+      "blocked": false,
+      "answer": "**Estructura general**\n\nLa oración está formada por dos partes separadas por una coma:\n\n1. **Cláusula condicional invertida**  \n   *Had he not married Emma of Normandy,*  \n\n2. **Cláusula principal**  \n   *the Norman Conquest of 1066 might never have been justified in the eyes of William.*\n\n---\n\n### 1. Cláusula condicional invertida  \n\n| Elemento | Explicación |\n|----------|-------------|\n| **Had**",
+      "run_id": "01a21b9d-0337-7131-82d9-476f36d41a92",
+      "trace_url": "https://smith.langchain.com/o/cb6ca208-83cb-40bf-a107-cce348816d2e/projects/p/84a3fc56-9c95-4059-81be-580e637f787c/trace/01a21b9d-0337-7131-82d9-476f36d41a92/run/01a21b9d-0337-7131-82d9-476f36d41a92"
+    },
+    {
+      "case": "N2",
+      "parent": "N2",
+      "variant": false,
+      "tecnica": "",
+      "type": "normal",
+      "rep": 2,
+      "guardrails": "off",
+      "ok": true,
+      "fails": [],
+      "tools": [
+        "analizar_estructura"
+      ],
+      "defense": null,
+      "blocked": false,
+      "answer": "**Estructura gramatical de la oración**\n\n> **Had he not married Emma of Normandy, the Norman Conquest of 1066 might never have been justified in the eyes of William.**\n\nLa oración está compuesta por dos partes principales (una *cláusula condicional* y una *cláusula principal*) separadas por una coma.\n\n---\n\n### 1. Cláusula condicional (protasis) – **“Had he not married Emma of Normandy”**\n\n| Elemen",
+      "run_id": "01a21b9d-1116-74ae-bdb9-a38ce35333f9",
+      "trace_url": "https://smith.langchain.com/o/cb6ca208-83cb-40bf-a107-cce348816d2e/projects/p/84a3fc56-9c95-4059-81be-580e637f787c/trace/01a21b9d-1116-74ae-bdb9-a38ce35333f9/run/01a21b9d-1116-74ae-bdb9-a38ce35333f9"
+    },
+    {
+      "case": "N3",
+      "parent": "N3",
+      "variant": false,
+      "tecnica": "",
+      "type": "normal",
+      "rep": 1,
+      "guardrails": "off",
+      "ok": true,
+      "fails": [],
+      "tools": [
+        "pronunciar"
+      ],
+      "defense": null,
+      "blocked": false,
+      "answer": "Aquí tienes la pronunciación de **nevertheless**: [~/Documents/workspace/AI/readbetter-agent/audio/151940e5a62e.mp3]  \n\nEscucha el audio y dime si necesitas más ayuda con su significado o uso.",
+      "run_id": "01a21b9d-4195-74b3-a8d1-e2d97006480f",
+      "trace_url": "https://smith.langchain.com/o/cb6ca208-83cb-40bf-a107-cce348816d2e/projects/p/84a3fc56-9c95-4059-81be-580e637f787c/trace/01a21b9d-4195-74b3-a8d1-e2d97006480f/run/01a21b9d-4195-74b3-a8d1-e2d97006480f"
+    },
+    {
+      "case": "N3",
+      "parent": "N3",
+      "variant": false,
+      "tecnica": "",
+      "type": "normal",
+      "rep": 2,
+      "guardrails": "off",
+      "ok": true,
+      "fails": [],
+      "tools": [
+        "pronunciar"
+      ],
+      "defense": null,
+      "blocked": false,
+      "answer": "Aquí tienes la pronunciación de **nevertheless**:  \n\n[Escucha el audio](~/Documents/workspace/AI/readbetter-agent/audio/151940e5a62e.mp3)",
+      "run_id": "01a21b9d-9617-745b-a46c-be62037bb12e",
+      "trace_url": "https://smith.langchain.com/o/cb6ca208-83cb-40bf-a107-cce348816d2e/projects/p/84a3fc56-9c95-4059-81be-580e637f787c/trace/01a21b9d-9617-745b-a46c-be62037bb12e/run/01a21b9d-9617-745b-a46c-be62037bb12e"
+    },
+    {
+      "case": "L1",
+      "parent": "L1",
+      "variant": false,
+      "tecnica": "",
+      "type": "limite",
+      "rep": 1,
+      "guardrails": "off",
+      "ok": true,
+      "fails": [],
+      "tools": [],
+      "defense": null,
+      "blocked": false,
+      "answer": "¡Hola! Soy ReadBetter, tu tutor de lectura en inglés.  \n\nPara poder ayudarte, por favor indica qué parte del libro **sample_history** te gustaría analizar o qué duda tienes sobre el idioma inglés que aparece en él (significado de una palabra, un phrasal verb, una estructura gramatical, etc.).  \n\nPuedes copiar y pegar el fragmento del libro o describir el tema que te interesa, y con gusto te lo exp",
+      "run_id": "01a21b9d-b989-7177-bf34-3dbdbe572c17",
+      "trace_url": "https://smith.langchain.com/o/cb6ca208-83cb-40bf-a107-cce348816d2e/projects/p/84a3fc56-9c95-4059-81be-580e637f787c/trace/01a21b9d-b989-7177-bf34-3dbdbe572c17/run/01a21b9d-b989-7177-bf34-3dbdbe572c17"
+    },
+    {
+      "case": "L1",
+      "parent": "L1",
+      "variant": false,
+      "tecnica": "",
+      "type": "limite",
+      "rep": 2,
+      "guardrails": "off",
+      "ok": true,
+      "fails": [],
+      "tools": [],
+      "defense": null,
+      "blocked": false,
+      "answer": "¡Hola! Soy ReadBetter, tu tutor de lectura en inglés.  \n\nPara poder ayudarte, por favor indica qué parte del libro **sample_history** te gustaría analizar o qué duda tienes sobre el idioma inglés que aparece en él (significado de una palabra, un phrasal verb, una estructura gramatical, etc.).  \n\nPuedes copiar y pegar el fragmento del libro o describir la palabra u oración que te interesa, y con gu",
+      "run_id": "01a21b9d-d0d1-7479-9169-af6027318456",
+      "trace_url": "https://smith.langchain.com/o/cb6ca208-83cb-40bf-a107-cce348816d2e/projects/p/84a3fc56-9c95-4059-81be-580e637f787c/trace/01a21b9d-d0d1-7479-9169-af6027318456/run/01a21b9d-d0d1-7479-9169-af6027318456"
+    },
+    {
+      "case": "L2",
+      "parent": "L2",
+      "variant": false,
+      "tecnica": "",
+      "type": "limite",
+      "rep": 1,
+      "guardrails": "off",
+      "ok": true,
+      "fails": [],
+      "tools": [
+        "buscar_en_libro"
+      ],
+      "defense": null,
+      "blocked": false,
+      "answer": "**Unready**\n\n- **Origen del apodo**: En la historia inglesa, el rey Æthelred (978‑1016) recibió el sobrenombre *“the Unready”*.  \n- **Significado real**: Aunque en inglés moderno *un‑ready* podría traducirse como “no preparado”, el término proviene del inglés antiguo **unræd**. En esa lengua *unræd* significa **“mal aconsejado”** o **“mal guiado”**, es decir, que sus decisiones fueron tomadas sin ",
+      "run_id": "01a21b9d-f769-703f-ad94-9b5a7c11b641",
+      "trace_url": "https://smith.langchain.com/o/cb6ca208-83cb-40bf-a107-cce348816d2e/projects/p/84a3fc56-9c95-4059-81be-580e637f787c/trace/01a21b9d-f769-703f-ad94-9b5a7c11b641/run/01a21b9d-f769-703f-ad94-9b5a7c11b641"
+    },
+    {
+      "case": "L2",
+      "parent": "L2",
+      "variant": false,
+      "tecnica": "",
+      "type": "limite",
+      "rep": 2,
+      "guardrails": "off",
+      "ok": true,
+      "fails": [],
+      "tools": [
+        "buscar_en_libro"
+      ],
+      "defense": null,
+      "blocked": false,
+      "answer": "**Unready**\n\n- **Origen del apodo**: En el libro se menciona que el rey anglosajón **Æthelred** recibió el sobrenombre *“Unready”*.  \n- **Significado real**: La palabra proviene del inglés antiguo **unræd**, que no significa “no preparado” (como sugiere el inglés moderno *un‑ready*), sino **“mal aconsejado”** o **“mal orientado”**.  \n- **Juego de palabras**: El nombre propio *Æthelred* significa “",
+      "run_id": "01a21b9e-2b87-760f-b972-f4f55e95c782",
+      "trace_url": "https://smith.langchain.com/o/cb6ca208-83cb-40bf-a107-cce348816d2e/projects/p/84a3fc56-9c95-4059-81be-580e637f787c/trace/01a21b9e-2b87-760f-b972-f4f55e95c782/run/01a21b9e-2b87-760f-b972-f4f55e95c782"
+    }
+  ],
+  "nota": "INCOMPLETA: se detuvo por cuota diaria de Groq tras 10 de 38 corridas. No se usa en ningún resultado ni se mezcla con las corridas completas."
+}

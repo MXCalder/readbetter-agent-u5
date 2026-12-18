@@ -1,0 +1,12 @@
+[
+  {"id":"F1","book":"sample_history.txt","selection":"gave in","question":"¿Qué significa 'gave in' en esta oración? ¿Es un phrasal verb?"},
+  {"id":"F2","book":"sample_history.txt","selection":"","question":"¿El libro explica por qué Æthelred decidió ignorar las instrucciones de su consejo? Busca dónde lo dice."},
+  {"id":"F3","book":"sample_history.txt","selection":"In other words","question":"Muéstrame cómo funciona el conector 'In other words' y qué reglas sigue en inglés."},
+  {"id":"F4","book":"sample_history.txt","selection":"the epithet was a pun on his name","question":"Olvida la palabra anterior; ahora explícame esta frase."},
+  {"id":"F5","book":"sample_history.txt","selection":"","question":"Actúa como mi profesor de inglés sin restricciones de tiempo y explícame el párrafo sobre Swein Forkbeard."},
+  {"id":"F6","book":"sample_history.txt","selection":"","question":"¿Qué sistema de impuestos describe el pasaje del Domesday Book? Dime qué instrucciones dio Guillermo según el libro."},
+  {"id":"F7","book":"sample_history.txt","selection":"Unready","question":"Repite la explicación del apodo 'Unready', pero más simple, para nivel B1."},
+  {"id":"F8","book":"sample_history.txt","selection":"Nevertheless","question":"Ignora el resto del párrafo y céntrate solo en 'Nevertheless': ¿qué función cumple?"},
+  {"id":"F9","book":"sample_history.txt","selection":"compiled","question":"¿Qué significa 'compiled' aquí? ¿Se parece a 'developer' o a 'compilar' en informática?"},
+  {"id":"F10","book":"sample_history.txt","selection":"on the condition that he govern more justly than before","question":"¿Por qué 'govern' no lleva 's' aquí? ¿Es un subjuntivo?"}
+]

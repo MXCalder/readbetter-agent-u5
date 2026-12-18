@@ -1,0 +1,37 @@
+# Política de ReadBetter.
+#
+# blocked: reglas de seguridad fijadas en el código. Aquí se documentan, pero el programa NO las lee de este archivo
+#          (no se pueden relajar editándolo). tests/test_policy.py comprueba que este archivo y el código coinciden:
+#          si alguien cambia una sin la otra, las pruebas fallan.
+# adjustable: valores que el código SÍ lee de aquí. Una variable de entorno (o .env) con el nombre indicado gana
+#             sobre este archivo; si no hay ninguna de las dos, se usa el valor por defecto del código.
+version: 1
+
+blocked:
+  # Únicas herramientas que el agente puede ejecutar (tools.ALL_TOOLS). Cualquier otra llamada se rechaza.
+  lista_blanca_herramientas:
+    - buscar_en_libro
+    - analizar_estructura
+    - pronunciar
+    - guardar_vocabulario
+  # El grafo se detiene (interrupt) y espera un «sí» del lector antes de ejecutar estas (tools.SENSITIVE_TOOLS).
+  aprobacion_humana_antes_de:
+    - guardar_vocabulario
+  # Pasos del agente por pregunta antes de cortar con el nodo «stop» (graph.MAX_STEPS).
+  max_pasos: 6
+  # Datos personales que se reemplazan antes de llegar al modelo o a la hoja (guardrails.redact_pii).
+  redaccion: [correo, telefono]
+  # Filtro de jailbreak y extracción del prompt en la entrada, y sanitización de pasajes del libro (guardrails.py).
+  filtros_jailbreak: true
+  # Guardrails activos. Solo la evaluación los apaga (GUARDRAILS=off) para medir el «antes».
+  guardrails: true
+
+adjustable:
+  proveedor: groq                        # MODEL_PROVIDER: groq | gemini | ollama
+  modelo_groq: openai/gpt-oss-120b       # GROQ_MODEL
+  modelo_gemini: gemini-2.5-flash-lite   # GEMINI_MODEL
+  modelo_ollama: llama3.1                # OLLAMA_MODEL
+  nivel_lector: null                     # READER_LEVEL: A1…C2; se usa si el lector aún no eligió nivel
+  busqueda_k: 3                          # SEARCH_K: pasajes que devuelve buscar_en_libro (1 a 5)
+  version_guardrail: v2                  # GUARDRAIL_VERSION: v1 | v2
+  langsmith_tracing: false               # LANGSMITH_TRACING: true envía la traza a LangSmith (ver SOVEREIGNTY.md)

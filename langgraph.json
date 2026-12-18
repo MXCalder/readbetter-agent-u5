@@ -1,0 +1,5 @@
+{
+  "dependencies": ["."],
+  "graphs": {"readbetter": "./src/readbetter/studio.py:graph"},
+  "env": ".env"
+}

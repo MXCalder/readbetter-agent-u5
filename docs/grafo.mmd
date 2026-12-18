@@ -1,0 +1,31 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	guard_in(guard_in)
+	agent(agent)
+	approval(approval)
+	tools(tools<hr/><small><em>__tools = buscar_en_libro, analizar_estructura, pronunciar, guardar_vocabulario</em></small>)
+	remember(remember)
+	rejected(rejected)
+	stop(stop)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> guard_in;
+	agent -.-> __end__;
+	agent -.-> approval;
+	agent -.-> stop;
+	agent -.-> tools;
+	approval -.-> rejected;
+	approval -.-> tools;
+	guard_in -.-> __end__;
+	guard_in -.-> agent;
+	rejected --> agent;
+	remember --> agent;
+	tools --> remember;
+	stop --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

@@ -1,0 +1,1486 @@
+<!doctype html>
+<html lang="es" data-theme="papel">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReadBetter</title>
+<style>
+  /* ---------- temas de lectura (contraste suave; sin colores saturados) ---------- */
+  :root {
+    --read: Charter, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --console-bg: #121820; --console-ink: #cfd8e2;
+  }
+  :root[data-theme="papel"]  { --page: #F7F8F6; --ink: #262B30; --muted: #6E767E; --line: #E2E5E1; --note: #EDF2F4; --note-ink: #25313A;
+    --accent: #2F5D7C; --accent-ink: #FFFFFF; --focus: #EEF2F3; --mk-a: 30,128,128; --mk-b: 200,130,10; --mk-c: 47,93,124; --mk-d: 124,86,150; --bracket: #C8372D; --shadow: 32,48,60; }
+  :root[data-theme="sepia"]  { --page: #F4ECDD; --ink: #433422; --muted: #85735D; --line: #E2D5BE; --note: #FBF6EC; --note-ink: #3D3023;
+    --accent: #87582A; --accent-ink: #FFFFFF; --focus: #EFE3CB; --mk-a: 52,120,108; --mk-b: 176,110,30; --mk-c: 110,80,50; --mk-d: 122,82,118; --bracket: #B4321F; --shadow: 90,60,30; }
+  :root[data-theme="salvia"] { --page: #E5EDE4; --ink: #263328; --muted: #5E6E61; --line: #CCDACC; --note: #F4F8F3; --note-ink: #233026;
+    --accent: #3C6A4F; --accent-ink: #FFFFFF; --focus: #D8E5D7; --mk-a: 34,116,106; --mk-b: 176,116,16; --mk-c: 50,90,70; --mk-d: 104,88,140; --bracket: #B83A2E; --shadow: 30,60,40; }
+  :root[data-theme="noche"]  { --page: #1B1E22; --ink: #CFCBC1; --muted: #8A8F96; --line: #30353C; --note: #262B31; --note-ink: #D7D3C9;
+    --accent: #86AFC6; --accent-ink: #13202A; --focus: #23282E; --mk-a: 110,190,178; --mk-b: 226,176,88; --mk-c: 150,180,205; --mk-d: 190,165,222; --bracket: #FF7D6E; --shadow: 0,0,0; }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--page); color: var(--ink); font-family: var(--ui); font-size: 14px; display: flex; flex-direction: column; transition: background .25s, color .25s; }
+  button, select, input { font: inherit; color: inherit; }
+  button { cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: transparent; padding: 5px 10px; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  select { border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; background: var(--page); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* ---------- encabezado: todos los controles; el resto de la ventana es el libro ---------- */
+  header { display: flex; align-items: center; gap: 10px 14px; padding: 8px 16px; border-bottom: 1px solid var(--line); min-height: 52px; position: relative; z-index: 30; background: var(--page); }
+  .brand { font-family: var(--read); font-size: 19px; font-weight: 600; letter-spacing: .01em; white-space: nowrap; }
+  .book-group { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+  .book-title { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 26ch; }
+  .chapter-nav { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .chapter-nav select { max-width: 30ch; min-width: 0; }
+  .chapter-nav button { padding: 3px 9px; font-size: 15px; line-height: 1; }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .controls label { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+  .file-btn { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; color: var(--ink) !important; cursor: pointer; }
+  .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .sep { width: 1px; height: 22px; background: var(--line); }
+  /* interruptor «Paso a paso» */
+  .switch input { appearance: none; width: 30px; height: 18px; border-radius: 9px; background: var(--line); position: relative; margin: 0; cursor: pointer; transition: background .2s; }
+  .switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--page); transition: transform .2s; }
+  .switch input:checked { background: var(--accent); }
+  .switch input:checked::after { transform: translateX(12px); }
+  .switch span { color: var(--ink); }
+  /* tamaño del texto del libro */
+  .textsize { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .textsize button { border: 0; border-radius: 0; padding: 4px 9px; font-weight: 600; }
+  .textsize button small { font-size: 11px; }
+  .textsize #textReset { min-width: 50px; font-weight: 400; font-size: 12.5px; color: var(--muted); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+  .textsize button:hover:not(:disabled) { background: var(--note); }
+  /* temas: cuatro muestras */
+  .themes { display: flex; gap: 5px; }
+  .themes button { width: 20px; height: 20px; border-radius: 50%; padding: 0; border: 1px solid rgba(0,0,0,.18); }
+  .themes button[aria-checked="true"] { box-shadow: 0 0 0 2px var(--page), 0 0 0 3.5px var(--accent); }
+  .themes [data-t="papel"] { background: #F7F8F6; } .themes [data-t="sepia"] { background: #EBDDC2; }
+  .themes [data-t="salvia"] { background: #CFDECD; } .themes [data-t="noche"] { background: #2A2E34; }
+  button.toggle[aria-expanded="true"] { background: var(--note); border-color: var(--muted); }
+  #menuBtn { display: none; }
+
+  /* vocabulario (ventanita bajo el encabezado) */
+  .popover { position: absolute; top: calc(100% + 6px); right: 16px; width: min(340px, 92vw); max-height: 60vh; overflow: auto; background: var(--note); color: var(--note-ink);
+             border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; box-shadow: 0 12px 32px rgba(var(--shadow),.16); z-index: 40; }
+  .popover h4 { margin: 0 0 6px; font-size: 13px; font-weight: 600; }
+  .popover .lvl { color: var(--muted); margin-bottom: 10px; }
+  .view-pop { display: flex; flex-direction: column; gap: 14px; width: min(320px, 92vw); color: var(--ink); }
+  .view-pop .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 13px; }
+  .view-pop .switch { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
+  #vocab { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  #vocab b { font-family: var(--read); font-weight: 600; }
+  .empty { color: var(--muted); }
+
+  /* ---------- lector ---------- */
+  main { flex: 1; min-height: 0; position: relative; }
+  #readerScroll { position: absolute; inset: 0; overflow: auto; }
+  .epub-mode #readerScroll { overflow: hidden; }
+  .epub-mode #reader { display: none; }
+  #reader { max-width: 40rem; margin: 0 auto; padding: 40px 28px 120px; }
+  #reader h3 { font-family: var(--read); font-size: calc(28px * var(--scale, 1)); font-weight: 600; margin: 0 0 28px; }
+  #reader p { font-family: var(--read); font-size: calc(1.28rem * var(--scale, 1)); line-height: 1.72; margin: 0 0 1.05em; }
+  #reader ::selection, #reader *::selection { background: rgba(var(--mk-b), .3); }
+  #epubFrame { display: block; width: 100%; height: 100%; border: 0; background: var(--page); }
+  #reader [data-rb-i] { scroll-margin-top: 56px; }
+  #reader .rb-focus { position: relative; background: var(--focus); box-shadow: -14px 0 0 var(--focus), 14px 0 0 var(--focus), -17px 0 0 rgba(var(--mk-b),.55); border-radius: 2px; padding-right: 22px; }
+  mark.an { background: none; color: inherit; padding: 0 1px; border-radius: 3px; cursor: help; }
+  .an-phrasal { background: rgba(var(--mk-a),.14) !important; border-bottom: 2px solid rgba(var(--mk-a),.55); }
+  .an-connector { border-bottom: 2px dotted rgba(var(--mk-c),.6); }
+  .an-structure { background: rgba(var(--mk-b),.13) !important; border-bottom: 2px solid rgba(var(--mk-b),.5); }
+  .an-agent { background: rgba(var(--mk-c),.08) !important; border-bottom: 2px dashed rgba(var(--mk-c),.5); }
+  .an-tense { border-bottom: 2px solid rgba(var(--mk-d),.6); color: rgb(var(--mk-d)) !important; }
+  .close-an { position: absolute; top: -11px; right: -11px; width: 26px; height: 26px; border-radius: 50%; padding: 0; background: var(--page);
+              border: 1px solid rgba(var(--mk-b),.6); color: rgb(var(--mk-b)); display: flex; align-items: center; justify-content: center; user-select: none; }
+  .close-an::before { content: "✕"; font-size: 12px; line-height: 1; }
+  .pulse { animation: pulse .5s ease-in-out 3; }
+  @keyframes pulse { 50% { transform: scale(1.22); } }
+  /* corchetes en los extremos de la selección del lector (contenido CSS: no cambia el texto del párrafo) */
+  .rb-br { user-select: none; pointer-events: none; color: var(--bracket); font-family: var(--ui); font-weight: 700; font-size: 1.1em; animation: br-in .3s ease-out both; }
+  .rb-br.open::before { content: "["; margin-right: 1px; }
+  .rb-br.close::before { content: "]"; margin-left: 1px; }
+  @keyframes br-in { from { opacity: 0; } to { opacity: 1; } }
+
+  /* leyenda de marcas: una barra clara arriba del texto, con el cierre bien visible */
+  .legend { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 12; display: flex; gap: 10px; align-items: center;
+            background: var(--note); color: var(--note-ink); border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent); border-radius: 12px;
+            padding: 5px 5px 5px 12px; font-size: 12.5px; box-shadow: 0 8px 24px rgba(var(--shadow),.16);
+            white-space: nowrap; max-width: calc(100% - 24px); overflow-x: auto; }
+  .lg-title { font-weight: 650; color: var(--muted); letter-spacing: .01em; }
+  .lg-items { display: flex; gap: 6px; align-items: center; }
+  .legend .an { padding: 2px 7px; border-radius: 6px; color: var(--ink); line-height: 1.3; }
+  .legend .lg-close { display: inline-flex; align-items: center; gap: 6px; margin-left: 2px; padding: 6px 12px; border: 0; border-radius: 8px;
+                      background: var(--accent); color: var(--accent-ink); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .legend .lg-close:hover { filter: brightness(1.08); }
+  .legend .lg-close:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* tabla de conjugación */
+  .conj .cj-forms { margin: 0 0 6px; font-size: 13px; line-height: 1.5; }
+  .conj .cj-tag { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 6px; font-size: 11px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+  .conj .cj-group h4 { margin: 8px 0 3px; font-size: 11.5px; font-weight: 650; color: var(--muted); }
+  .conj .cj-row { padding: 4px 6px; border-radius: 6px; }
+  .conj .cj-row + .cj-row { border-top: 1px solid var(--line); }
+  .conj .cj-row.now { background: color-mix(in srgb, var(--accent) 12%, transparent); border-top-color: transparent; }
+  .conj .cj-name { font-size: 12px; font-weight: 600; }
+  .conj .cj-name small { font-weight: 400; color: var(--muted); }
+  .conj .cj-here { margin-left: 6px; font-size: 10.5px; font-weight: 600; color: var(--accent); }
+  .conj .cj-line { font-size: 12.5px; padding-left: 8px; }
+  .conj .cj-line span { color: var(--muted); }
+  .conj .cj-more summary { margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--accent); cursor: pointer; }
+  .conj .cj-note { margin: 8px 0 0; font-size: 11px; color: var(--muted); }
+
+  #helpBtn { position: absolute; display: none; z-index: 25; border-radius: 999px; padding: 6px 14px; box-shadow: 0 6px 18px rgba(var(--shadow),.22); }
+  #helpBtn.blocked { background: var(--page); color: rgb(var(--mk-b)); border-color: rgba(var(--mk-b),.6); }
+
+  /* ---------- notas al margen: la ayuda flota junto al pasaje ---------- */
+  #notes { position: absolute; z-index: 20; display: flex; flex-direction: column; gap: 8px; max-height: calc(100% - 16px); overflow-y: auto;
+           overscroll-behavior: contain; padding: 2px; scrollbar-width: thin; transition: left .25s ease, top .25s ease; }
+  #notes.enter { animation: notes-in .26s ease-out both; }
+  @keyframes notes-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .notes-head { background: var(--note); color: var(--note-ink); border: 1px solid var(--line); border-radius: 12px; padding: 8px 8px 8px 12px; display: flex; gap: 8px; align-items: flex-start; }
+  .notes-head .q { flex: 1; min-width: 0; font-family: var(--read); font-size: 14.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .notes-head .kind { display: block; font-family: var(--ui); font-size: 11.5px; color: var(--muted); margin-bottom: 1px; }
+  .tools { display: flex; gap: 4px; flex: none; }
+  .tools button { padding: 3px 8px; font-size: 12.5px; border-radius: 7px; background: var(--page); }
+  .note { background: var(--note); color: var(--note-ink); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 4px 12px 12px 4px; padding: 9px 12px 10px;
+          box-shadow: 0 8px 24px rgba(var(--shadow),.10); animation: note-in .3s cubic-bezier(.2,.7,.2,1) both; }
+  .note:nth-child(2) { animation-delay: .06s; } .note:nth-child(3) { animation-delay: .12s; } .note:nth-child(4) { animation-delay: .18s; } .note:nth-child(5) { animation-delay: .24s; }
+  @keyframes note-in { from { opacity: 0; transform: translateY(6px) scale(.985); } to { opacity: 1; transform: none; } }
+  .note h3 { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; color: var(--accent); display: flex; justify-content: space-between; gap: 8px; }
+  /* número de lectura: de lo básico (1) a lo avanzado */
+  .note h3 > span:first-child::before { content: attr(data-n); display: inline-grid; place-items: center; min-width: 18px; height: 18px;
+    margin-right: 7px; border-radius: 9px; background: var(--accent); color: var(--accent-ink); font-size: 11px; font-weight: 700;
+    font-variant-numeric: tabular-nums; vertical-align: 1px; }
+  .note h3 small { color: var(--muted); font-weight: 400; }
+  .note .body { font-size: 13.5px; line-height: 1.48; }
+  .note .body.ready { animation: fade .28s ease-out both; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  .note .body p { margin: .25em 0; }
+  .note .body p.h { font-weight: 600; margin-top: .5em; }
+  .note .body ul { margin: .2em 0; padding-left: 1.1em; }
+  .note .body li { margin: .1em 0; }
+  .note .body strong { font-family: var(--read); font-weight: 600; font-size: 14.5px; }
+  .note .body blockquote { margin: .35em 0; padding: 2px 8px; border-left: 2px solid var(--line); font-family: var(--read); font-style: italic; }
+  .note .body code { font-family: var(--mono); font-size: 12px; }
+  .note .body table { border-collapse: collapse; font-size: 12.5px; margin: .3em 0; display: block; overflow-x: auto; }
+  .note .body td, .note .body th { border: 1px solid var(--line); padding: 2px 5px; vertical-align: top; }
+  .note audio { width: 100%; height: 34px; margin-top: 4px; }
+  .note.compact { padding: 5px 12px; border-left-color: var(--line); box-shadow: none; }
+  .note.compact h3 { color: var(--muted); margin: 0; }
+  .note.compact .body { font-size: 12.5px; color: var(--muted); }
+  .note.error { border-left-color: #b3261e; }
+  .note .more { margin-top: 6px; font-size: 12.5px; padding: 3px 10px; border-radius: 999px; border-color: var(--accent); color: var(--accent); background: transparent; }
+  .note .more::before { content: "+ "; font-weight: 700; }
+  /* cargando: líneas que brillan y el paso actual */
+  .skel { display: flex; flex-direction: column; gap: 6px; padding: 3px 0 2px; }
+  .skel i { display: block; height: 9px; border-radius: 5px; background: linear-gradient(90deg, rgba(var(--shadow),.07), rgba(var(--shadow),.15), rgba(var(--shadow),.07)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+  .skel i:nth-child(2) { width: 86%; } .skel i:nth-child(3) { width: 58%; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  .progress { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  form.note-ask { display: flex; gap: 6px; background: var(--note); border: 1px solid var(--line); border-radius: 12px; padding: 6px; }
+  form.note-ask input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; background: var(--page); font-size: 13px; }
+  form.note-ask button { font-size: 13px; }
+  .note-list { display: flex; flex-direction: column; gap: 8px; }
+
+  /* ---------- actividad del agente: cajón lateral plegable ---------- */
+  #activity { position: fixed; top: 52px; right: 0; bottom: 0; width: min(460px, 100vw); z-index: 35; display: flex; flex-direction: column;
+              background: var(--console-bg); box-shadow: -14px 0 40px rgba(0,0,0,.25); transform: translateX(102%); transition: transform .28s ease; }
+  body.show-activity #activity { transform: none; }
+  .console-tools { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border-bottom: 1px solid #243140; align-items: center; color: var(--console-ink); }
+  .console-tools strong { font-weight: 600; font-size: 13px; margin-right: auto; }
+  .console-tools button { color: var(--console-ink); border-color: #34475a; font-size: 12px; padding: 3px 8px; }
+  .console-tools a { color: #8fd0d0; font-size: 12px; font-family: var(--mono); }
+  #logScroll { flex: 1; overflow: auto; }
+  #log { min-height: 100%; color: var(--console-ink); font-family: var(--mono); font-size: 12px; line-height: 1.5; padding: 10px 12px; white-space: pre-wrap; word-break: break-word; }
+  #log .ts { color: #6f8aa3; } #log .n { color: #8fd0d0; font-weight: 700; } #log .call { color: #e8c06a; } #log .ok { color: #a3d6a3; }
+  #log .err { color: #ff9a9a; } #log .warn { color: #e8c06a; } #log .sep { color: #5f7d99; }
+
+  /* avisos breves */
+  #status { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 45; background: var(--ink); color: var(--page); border-radius: 999px;
+            padding: 7px 14px; font-size: 13px; max-width: 90vw; box-shadow: 0 8px 24px rgba(0,0,0,.2); transition: opacity .2s; }
+  #status:empty { opacity: 0; pointer-events: none; }
+  #status.err { background: #b3261e; color: #fff; }
+
+  /* aprobación */
+  #modal { position: fixed; inset: 0; background: rgba(15,20,25,.45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  #modal .box { background: var(--page); color: var(--ink); border-radius: 14px; max-width: 500px; width: 100%; padding: 20px 22px; border: 1px solid var(--line); box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+  #modal h3 { margin: 0 0 6px; font-family: var(--read); font-weight: 600; font-size: 20px; }
+  #modal dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 14px 0 18px; }
+  #modal dt { color: var(--muted); font-size: 13px; } #modal dd { margin: 0; font-family: var(--read); font-size: 15px; }
+  #modal .actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+  /* ---------- pantallas medianas y celular ---------- */
+  @media (max-width: 1100px) {
+    .controls { display: none; position: absolute; top: calc(100% + 1px); left: 0; right: 0; background: var(--page); border-bottom: 1px solid var(--line);
+                padding: 12px 16px; justify-content: flex-start; gap: 12px 14px; box-shadow: 0 12px 28px rgba(var(--shadow),.12); }
+    header.menu-open .controls { display: flex; }
+    #menuBtn { display: inline-block; }
+    .sep { display: none; }
+  }
+  @media (max-width: 760px) {
+    header { flex-wrap: wrap; padding: 6px 12px; gap: 6px 10px; }
+    .brand { font-size: 17px; }
+    .book-group { order: 3; flex-basis: 100%; }
+    .book-title { max-width: 40%; }
+    .chapter-nav { flex: 1; } .chapter-nav select { flex: 1; max-width: none; }
+    #menuBtn { margin-left: auto; }
+    #activity { top: 0; }
+    #reader { padding: 22px 18px 60vh; }
+    #reader p { font-size: calc(1.15rem * var(--scale, 1)); }
+    /* la ayuda se acomoda abajo como hoja; las notas se recorren de lado */
+    #notes { position: fixed; left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto !important; max-height: 56vh; max-height: 56dvh; padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+             background: var(--page); border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; box-shadow: 0 -10px 30px rgba(var(--shadow),.16); z-index: 28; }
+    .note-list { flex-direction: row; overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; align-items: flex-start; }
+    .note-list .note { flex: 0 0 86%; scroll-snap-align: start; max-height: 34vh; max-height: 34dvh; overflow-y: auto; }
+    .legend { top: 6px; }
+    .legend button { order: -1; }
+  }
+  /* ---------- notas repartidas en los dos márgenes (1 2 3 a la izquierda, 4 5 6 a la derecha) ---------- */
+  .split #notes { inset: 0 !important; width: auto !important; max-height: none; overflow: visible; padding: 0; display: block; pointer-events: none; transition: none; }
+  .split .note-list { display: contents; }
+  .split #notes .notes-head, .split #notes .note, .split #notes form.note-ask {
+    position: absolute; margin: 0; pointer-events: auto; overflow: auto; scrollbar-width: thin; overscroll-behavior: contain;
+    transition: left .24s ease, top .24s ease; }
+  /* caja recortada: tiene su propio scroll; una sombra abajo avisa que hay más */
+  .split #notes .note.capped { box-shadow: inset 0 -14px 12px -12px rgba(var(--shadow), .28); }
+  /* ---------- prueba «Viñetas»: la ayuda rodea la selección como viñetas de historieta (sin colas ni globos) ---------- */
+  #readerPanel.comic { overflow: hidden; }
+  .comic #notes { inset: 0 !important; width: auto !important; max-height: none; overflow: visible; padding: 0; display: block; pointer-events: none; transition: none; }
+  .comic .note-list { display: contents; }
+  .comic #notes .notes-head, .comic #notes .note, .comic #notes form.note-ask {
+    position: absolute; margin: 0; pointer-events: auto; max-height: 60vh; overflow: auto;
+    background: var(--note); border: 2px solid var(--ink); border-radius: 4px; box-shadow: 4px 4px 0 rgba(var(--shadow), .2);
+    transition: left .24s cubic-bezier(.2,.7,.2,1), top .24s cubic-bezier(.2,.7,.2,1); }
+  .comic #notes .note { padding: 8px 11px 9px; }
+  .comic #notes .note.compact { border-width: 1.5px; box-shadow: none; }
+  .comic #notes .note h3 { color: var(--accent); }
+  .comic .legend { z-index: 21; }
+  .comic #selText { display: none; }                     /* la selección ya se ve al centro, a plena luz */
+  #spot { position: absolute; z-index: 19; pointer-events: none; border-radius: 4px;
+          box-shadow: 0 0 0 200vmax color-mix(in srgb, var(--page) 58%, transparent); transition: left .24s, top .24s, width .24s, height .24s; }
+  /* ---------- tinta electrónica (Kindle, Boox…): grises, sin animación, marcas por estilo de línea y ayuda en tarjeta fija ---------- */
+  :root.eink { --page: #FFFFFF; --ink: #000000; --muted: #3D3D3D; --line: #8A8A8A; --note: #FFFFFF; --note-ink: #000000; --accent: #000000; --accent-ink: #FFFFFF;
+               --focus: #EEEEEE; --mk-a: 0,0,0; --mk-b: 0,0,0; --mk-c: 0,0,0; --mk-d: 0,0,0; --bracket: #000000; --shadow: 0,0,0; }
+  :root.eink[data-theme="noche"] { --page: #000000; --ink: #FFFFFF; --muted: #C8C8C8; --note: #000000; --note-ink: #FFFFFF; --accent: #FFFFFF; --accent-ink: #000000;
+               --focus: #1E1E1E; --mk-a: 255,255,255; --mk-b: 255,255,255; --mk-c: 255,255,255; --mk-d: 255,255,255; --bracket: #FFFFFF; }
+  :root.eink *, :root.eink *::before, :root.eink *::after { animation: none !important; transition: none !important; }
+  :root.eink body { font-size: 15px; }
+  :root.eink button, :root.eink select, :root.eink .file-btn { min-height: 34px; border-width: 1.5px; border-color: var(--ink); }
+  :root.eink .textsize { border-color: var(--ink); } :root.eink .textsize button { min-height: 32px; }
+  :root.eink .note, :root.eink .legend, :root.eink #helpBtn, :root.eink .popover, :root.eink #status, :root.eink #modal .box, :root.eink #notes { box-shadow: none !important; }
+  :root.eink .an { background: none !important; border-bottom: 0 !important; color: inherit !important; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  :root.eink .an-tense { text-decoration: underline solid; }
+  :root.eink .an-structure { text-decoration: underline dotted; }
+  :root.eink .an-phrasal { text-decoration: underline double; }
+  :root.eink .an-connector { text-decoration: underline wavy; text-decoration-thickness: 1px; }
+  :root.eink .an-agent { text-decoration: underline dashed; text-decoration-thickness: 1px; }
+  :root.eink .legend { border: 2px solid var(--ink); background: var(--page); }
+  :root.eink .legend .lg-close { background: var(--ink); color: var(--page); }
+  :root.eink .conj .cj-row.now { background: none; outline: 2px solid var(--ink); }
+  :root.eink .conj .cj-tag, :root.eink .conj .cj-here, :root.eink .conj .cj-more summary { color: var(--ink); background: none; }
+  :root.eink .rb-br { font-size: 1.2em; }
+  :root.eink .skel { display: none; }
+  :root.eink .progress { font-size: 14px; color: var(--ink); margin: 0; }
+  /* la ayuda ocupa la mitad de abajo (vertical) o la columna derecha (horizontal) y se lee por páginas */
+  :root.eink #notes { position: absolute !important; inset: auto 0 0 0 !important; width: auto !important; height: 46%; max-height: none !important;
+                      background: var(--page); border: 0; border-top: 2px solid var(--ink); border-radius: 0; padding: 10px 16px; overflow: hidden; z-index: 28; }
+  :root.eink #readerPanel.notes-open #readerScroll { bottom: 46%; }
+  :root.eink .note-list { flex-direction: column !important; overflow-y: auto; flex: 1; min-height: 0; scroll-snap-type: none; }
+  :root.eink .note-list .note { flex: none !important; max-height: none !important; overflow: visible; border: 0; border-radius: 0; padding: 4px 0; background: transparent; }
+  :root.eink .note.off { display: none; }
+  :root.eink .notes-head { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 0 0 8px; background: transparent; }
+  :root.eink .notes-head .q { font-size: 16px; }
+  :root.eink .note h3 { color: var(--ink); font-size: 14px; }
+  :root.eink .note h3 > span:first-child::before { background: var(--ink); color: var(--page); }
+  :root.eink .note .body { font-size: 15.5px; line-height: 1.5; }
+  :root.eink .note .body strong { font-size: 16.5px; }
+  :root.eink .note .more { border-color: var(--ink); color: var(--ink); font-size: 14px; }
+  :root.eink form.note-ask { border: 0; border-radius: 0; padding: 6px 0 0; background: transparent; }
+  .note-pager { display: none; }
+  :root.eink .note-pager:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0 2px; border-top: 1px solid var(--line); font-size: 14px; }
+  .pager { display: flex; gap: 4px; }
+  .pager button { white-space: nowrap; }
+  /* con botones más grandes el encabezado no cabe: los controles van a «Ajustes» hasta 1400 px */
+  @media (max-width: 1400px) {
+    :root.eink .controls { display: none; position: absolute; top: calc(100% + 1px); left: 0; right: 0; background: var(--page); border-bottom: 2px solid var(--ink);
+                           padding: 12px 16px; justify-content: flex-start; gap: 12px 14px; }
+    :root.eink header.menu-open .controls { display: flex; }
+    :root.eink #menuBtn { display: inline-block; }
+    :root.eink .sep { display: none; }
+  }
+  @media (orientation: landscape) and (min-width: 900px) {
+    :root.eink #notes { inset: 0 0 0 auto !important; width: 40% !important; height: auto; border-top: 0; border-left: 2px solid var(--ink); }
+    :root.eink #readerPanel.notes-open #readerScroll { bottom: 0; right: 40%; }
+    :root.eink #readerPanel.notes-open .legend { left: 30%; max-width: calc(60% - 24px); }   /* centrada en el texto, no bajo la columna */
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<header id="topbar">
+  <span class="brand">ReadBetter</span>
+  <div class="book-group">
+    <span class="book-title" id="bookTitle">cargando libro…</span>
+    <div class="chapter-nav" id="chapterBar" hidden>
+      <button id="prevChap" type="button" aria-label="Capítulo anterior" title="Capítulo anterior">‹</button>
+      <select id="chapter" aria-label="Capítulo"></select>
+      <button id="nextChap" type="button" aria-label="Capítulo siguiente" title="Capítulo siguiente">›</button>
+    </div>
+    <div class="pager" id="pageBar" hidden>
+      <button id="pageUp" type="button" title="Página anterior (←)">‹ Pág.</button>
+      <button id="pageDown" type="button" title="Página siguiente (→)">Pág. ›</button>
+    </div>
+  </div>
+  <div class="controls" id="controls">
+    <label class="file-btn" title="Abre un libro .txt, .epub o .pdf (máx. 10 MB)">Abrir libro
+      <input type="file" id="file" accept=".txt,.epub,.pdf" aria-label="Abrir libro"></label>
+    <button id="sample" type="button">Ejemplo</button>
+    <span class="sep"></span>
+    <label class="switch" title="Primero solo el significado; con + pides más, paso a paso"><input type="checkbox" id="stepMode"><span>Paso a paso</span></label>
+    <label>Nivel
+      <select id="level" aria-label="Nivel de inglés">
+        <option value="">—</option><option>A1</option><option>A2</option><option>B1</option>
+        <option>B2</option><option>C1</option><option>C2</option>
+      </select>
+    </label>
+    <button id="viewBtn" class="toggle" type="button" aria-expanded="false" aria-controls="viewPanel">Vista</button>
+    <span class="sep"></span>
+    <button id="vocabBtn" class="toggle" type="button" aria-expanded="false" aria-controls="vocabPanel">Vocabulario</button>
+    <button id="activityBtn" class="toggle" type="button" aria-expanded="false" aria-controls="activity">Actividad</button>
+    <button id="newThread" type="button" title="Empieza una conversación nueva (el agente olvida lo hablado en esta)">Nueva conversación</button>
+  </div>
+  <button id="menuBtn" class="toggle" type="button" aria-expanded="false" aria-controls="controls">Ajustes</button>
+  <div class="popover view-pop" id="viewPanel" hidden>
+    <div class="row"><span>Tamaño del texto</span>
+      <div class="textsize" role="group" aria-label="Tamaño del texto">
+        <button id="textSmaller" type="button" title="Texto más pequeño" aria-label="Texto más pequeño"><small>A</small>−</button>
+        <button id="textReset" type="button" title="Tamaño normal" aria-label="Tamaño del texto; clic para volver al normal">100%</button>
+        <button id="textBigger" type="button" title="Texto más grande" aria-label="Texto más grande">A+</button>
+      </div>
+    </div>
+    <div class="row"><span>Color de lectura</span>
+      <div class="themes" role="radiogroup" aria-label="Color de lectura">
+        <button type="button" role="radio" data-t="papel" title="Papel" aria-label="Papel"></button>
+        <button type="button" role="radio" data-t="sepia" title="Sepia" aria-label="Sepia"></button>
+        <button type="button" role="radio" data-t="salvia" title="Salvia (verde, descanso visual)" aria-label="Salvia"></button>
+        <button type="button" role="radio" data-t="noche" title="Noche" aria-label="Noche"></button>
+      </div>
+    </div>
+    <label class="switch" title="Para lectores de tinta electrónica (Kindle, Boox…): blanco y negro, sin animaciones, ayuda en una tarjeta fija y páginas"><input type="checkbox" id="einkMode"><span>Tinta electrónica</span></label>
+    <label class="switch" title="Prueba: la ayuda rodea la selección como viñetas de historieta"><input type="checkbox" id="comicMode"><span>Viñetas</span></label>
+  </div>
+  <div class="popover" id="vocabPanel" hidden>
+    <h4>Tu nivel</h4><div class="lvl" id="levelText">no indicado</div>
+    <h4>Vocabulario guardado</h4>
+    <ul id="vocab"><li class="empty">Aún no guardas palabras.</li></ul>
+  </div>
+</header>
+
+<main id="readerPanel" aria-label="Lector">
+  <div id="legend" class="legend" hidden aria-live="polite" aria-label="Qué significa cada marca del párrafo">
+    <span class="lg-title">Marcas</span>
+    <span class="lg-items">
+      <span class="an an-tense">tiempo verbal</span><span class="an an-phrasal">phrasal verb</span><span class="an an-connector">conector</span>
+      <span class="an an-structure">estructura</span><span class="an an-agent">explicado</span>
+    </span>
+    <button id="closeMarks" class="lg-close" type="button" title="Quita las marcas y la ayuda para analizar otro párrafo"><span aria-hidden="true">✕</span> Cerrar análisis</button>
+  </div>
+  <div id="readerScroll">
+    <article id="reader"></article>
+    <!-- sin allow-scripts: el libro no puede ejecutar código; allow-same-origin deja a esta página marcar y leer la selección -->
+    <iframe id="epubFrame" title="Capítulo del libro" sandbox="allow-same-origin" referrerpolicy="no-referrer" hidden></iframe>
+  </div>
+  <div id="spot" hidden></div>
+  <div id="notes" hidden aria-live="polite" aria-label="Ayuda para la selección">
+    <div class="notes-head">
+      <div class="q"><span class="kind" id="selKind"></span><span id="selText"></span></div>
+      <div class="tools">
+        <button id="pronounce" type="button" title="Escuchar la pronunciación">Escuchar</button>
+        <button id="save" type="button" title="Guardar en tu vocabulario (te pide aprobación)">Guardar</button>
+        <button id="closeNotes" type="button" title="Cerrar la ayuda (Esc)" aria-label="Cerrar la ayuda">✕</button>
+      </div>
+    </div>
+    <div class="note-list" id="noteList"></div>
+    <div class="note-pager" id="notePager" hidden>
+      <button id="notePrev" type="button">‹ Anterior</button><span id="notePos"></span><button id="noteNext" type="button">Siguiente ›</button>
+    </div>
+    <form class="note-ask" id="askForm">
+      <input id="question" maxlength="1600" placeholder="Pregunta algo sobre esto…" aria-label="Pregunta de seguimiento">
+      <button class="primary" type="submit" id="askBtn">Preguntar</button>
+    </form>
+  </div>
+</main>
+
+<aside id="activity" aria-label="Actividad del agente">
+  <div class="console-tools">
+    <strong>Actividad del agente</strong>
+    <a id="traceLink" href="#" target="_blank" rel="noopener noreferrer" hidden>traza en LangSmith ↗</a>
+    <button id="copyLog" type="button">Copiar</button>
+    <button id="downloadLog" type="button">Descargar</button>
+    <button id="clearLog" type="button">Limpiar</button>
+    <button id="closeActivity" type="button" aria-label="Cerrar actividad">✕</button>
+  </div>
+  <div id="logScroll"><div id="log" aria-live="polite" aria-readonly="true"></div></div>
+  <div hidden><span id="threadLabel"></span></div>
+</aside>
+
+<button id="helpBtn" class="primary" type="button">Ayudar</button>
+<div id="status" role="status" aria-live="polite"></div>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="box">
+    <h3 id="modalTitle">¿Guardo esto en tu vocabulario?</h3>
+    <div class="empty" id="modalQuestion"></div>
+    <dl id="modalBody"></dl>
+    <div class="actions">
+      <button id="reject" type="button">No guardar</button>
+      <button id="approve" class="primary" type="button">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const state = { epub: null, chapter: 0, epubKey: "", paragraphs: [], marks: { paras: [], spans: {}, terms: [] }, pendingParas: [], pending: null,
+                pendingRect: null, selection: "", kind: "", busy: false, thread: "", logLines: [], target: null, onAnswer: null, words: 0,
+                anchor: null, ctx: "", marksReady: Promise.resolve(), scale: 1, notePage: 0 };
+const MOBILE = window.matchMedia("(max-width: 760px)");
+
+/* ---------- utilidades seguras (todo texto externo se escapa) ---------- */
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function inline(s) { // s YA escapado: solo agrega etiquetas propias
+  return s.replace(/`([^`]+)`/g, "<code>$1</code>")
+          .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+          .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
+}
+function mdToHtml(md) { // markdown mínimo y seguro: escapa primero, luego da formato
+  const lines = esc(md).split("\n");
+  let html = "", list = false, table = [];
+  const flushTable = () => {
+    if (!table.length) return;
+    html += "<table>" + table.map((r, i) => "<tr>" + r.map((c) => (i === 0 ? "<th>" : "<td>") + inline(c.trim()) + (i === 0 ? "</th>" : "</td>")).join("") + "</tr>").join("") + "</table>";
+    table = [];
+  };
+  for (const raw of lines) {
+    const l = raw.trimEnd();
+    if (/^\s*\|/.test(l)) {
+      if (list) { html += "</ul>"; list = false; }
+      if (/^\s*\|?\s*:?-{2,}/.test(l)) continue;
+      table.push(l.replace(/^\s*\|/, "").replace(/\|\s*$/, "").split("|"));
+      continue;
+    }
+    flushTable();
+    if (/^\s*[-*•]\s+/.test(l) || /^\s*\d+[.)]\s+/.test(l)) {
+      if (!list) { html += "<ul>"; list = true; }
+      html += "<li>" + inline(l.replace(/^\s*([-*•]|\d+[.)])\s+/, "")) + "</li>";
+      continue;
+    }
+    if (list) { html += "</ul>"; list = false; }
+    if (/^\s*(---+|\*\*\*+)\s*$/.test(l) || !l.trim()) continue;
+    if (/^\s*#{1,6}\s+/.test(l)) { html += '<p class="h">' + inline(l.replace(/^\s*#{1,6}\s+/, "").replace(/\*\*/g, "")) + "</p>"; continue; }
+    if (/^&gt;\s?/.test(l)) { html += "<blockquote>" + inline(l.replace(/^&gt;\s?/, "")) + "</blockquote>"; continue; }
+    html += "<p>" + inline(l) + "</p>";
+  }
+  flushTable();
+  if (list) html += "</ul>";
+  return html;
+}
+function classify(text) { // misma regla que readbetter.cli.classify
+  const n = text.trim().split(/\s+/).filter(Boolean).length;
+  if (n === 1) return "word";
+  if (n <= 4) return "phrase";
+  return n <= 45 && !text.includes("\n") ? "sentence" : "paragraph";
+}
+const KIND_ES = { word: "Palabra", phrase: "Frase", sentence: "Oración", paragraph: "Párrafo" };
+const KIND_BTN = { word: "esta palabra", phrase: "esta frase", sentence: "esta oración", paragraph: "este párrafo" };
+let statusTimer = null;
+function setStatus(msg, err = false) {
+  $("status").textContent = msg || ""; $("status").className = err ? "err" : "";
+  clearTimeout(statusTimer); if (msg) statusTimer = setTimeout(() => setStatus(""), err ? 6000 : 3500);
+}
+function store(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const EINK = () => document.documentElement.classList.contains("eink");
+const motion = () => (EINK() ? "auto" : "smooth");   // en tinta electrónica nada se anima
+
+/* ---------- temas de lectura ---------- */
+const THEMES = ["papel", "sepia", "salvia", "noche"];
+function tokens() {
+  const cs = getComputedStyle(document.documentElement), v = (n) => cs.getPropertyValue(n).trim();
+  return { page: v("--page"), ink: v("--ink"), line: v("--line"), focus: v("--focus"), accent: v("--accent"), bracket: v("--bracket"), a: v("--mk-a"), b: v("--mk-b"), c: v("--mk-c"), d: v("--mk-d") };
+}
+function setTheme(t) {
+  if (!THEMES.includes(t)) t = "papel";
+  document.documentElement.dataset.theme = t; store("rb-theme", t);
+  for (const b of document.querySelectorAll(".themes button")) b.setAttribute("aria-checked", String(b.dataset.t === t));
+  themeFrame();
+}
+document.querySelectorAll(".themes button").forEach((b) => (b.onclick = () => setTheme(b.dataset.t)));
+
+/* ---------- hilo ---------- */
+function newThreadId() { return "web-" + Math.random().toString(16).slice(2, 10); }
+function setThread(id) { state.thread = id; $("threadLabel").textContent = "hilo " + id; store("rb-thread", id); }
+
+/* ---------- ventana de actividad ---------- */
+function now() { return new Date().toTimeString().slice(0, 8); }
+function logLine(parts, plain) {
+  const div = document.createElement("div");
+  const ts = document.createElement("span"); ts.className = "ts"; ts.textContent = "[" + now() + "] "; div.appendChild(ts);
+  for (const [cls, text] of parts) { const s = document.createElement("span"); if (cls) s.className = cls; s.textContent = text; div.appendChild(s); }
+  $("log").appendChild(div);
+  state.logLines.push("[" + now() + "] " + plain);
+  const sc = $("logScroll"); sc.scrollTop = sc.scrollHeight;
+}
+function argsText(a) { try { return JSON.stringify(a); } catch (e) { return String(a); } }
+function logEvent(ev) {
+  switch (ev.type) {
+    case "start":
+      logLine([["sep", "── run " + ev.run_id + " · thread " + ev.thread_id + " · guardrails " + (ev.guardrails ? "on" : "off") + " · " + ev.detail + " ──"]],
+              "── run " + ev.run_id + " · thread " + ev.thread_id + " · guardrails " + (ev.guardrails ? "on" : "off") + " · " + ev.detail + " ──");
+      break;
+    case "node": logLine([["n", "[" + ev.node + "] "], [/BLOQUEADO/.test(ev.detail) ? "err" : "", ev.detail]], "[" + ev.node + "] " + ev.detail); break;
+    case "tool_call": logLine([["n", "[" + ev.node + "] "], ["call", "→ herramienta " + ev.name + " "], ["", argsText(ev.args)]], "[" + ev.node + "] → herramienta " + ev.name + " " + argsText(ev.args)); break;
+    case "tool_result": logLine([["n", "[" + ev.node + "] "], ["ok", "← " + ev.name + ": "], ["", ev.result]], "[" + ev.node + "] ← " + ev.name + ": " + ev.result); break;
+    case "tool_error": logLine([["n", "[" + ev.node + "] "], ["err", "✖ " + ev.name + ": " + ev.result]], "[" + ev.node + "] ✖ " + ev.name + ": " + ev.result); break;
+    case "retry": logLine([["warn", "[reintento] " + ev.source + ": " + ev.detail]], "[reintento] " + ev.source + ": " + ev.detail); break;
+    case "interrupt": logLine([["n", "[approval] "], ["warn", "⏸ " + ev.detail]], "[approval] ⏸ " + ev.detail); break;
+    case "approval": logLine([["n", "[approval] "], [ev.approved ? "ok" : "err", (ev.approved ? "✔ " : "✖ ") + ev.detail]], "[approval] " + (ev.approved ? "✔ " : "✖ ") + ev.detail); break;
+    case "audio": logLine([["n", "[ui] "], ["ok", "audio listo: " + ev.audio_url]], "[ui] audio listo: " + ev.audio_url); break;
+    case "analysis": logLine([["n", "[ui] "], ["", "análisis automático recibido"]], "[ui] análisis automático recibido"); break;
+    case "error": logLine([["err", "[error] " + ev.detail]], "[error] " + ev.detail); break;
+    case "offline": logLine([["warn", "[sin red] " + ev.detail]], "[sin red] " + ev.detail); break;
+    case "done": {
+      const txt = "── fin" + (ev.pending_approval ? " (pendiente de aprobación)" : "") + (ev.trace_url ? " · traza: " + ev.trace_url : " · LangSmith inactivo") + " ──";
+      logLine([["sep", txt]], txt);
+      if (ev.trace_url && /^https:\/\//.test(ev.trace_url)) { const a = $("traceLink"); a.href = ev.trace_url; a.hidden = false; }
+      break;
+    }
+  }
+}
+
+/* ---------- notas al margen ---------- */
+// Cada pedido al agente llena una nota: aparece con su «cargando» y luego el contenido.
+function makeNote(title, { after = null, counter = "", scroll = true } = {}) {
+  const n = document.createElement("section"); n.className = "note loading";
+  const h = document.createElement("h3"); const t = document.createElement("span"); t.textContent = title; h.appendChild(t);
+  if (counter) { const s = document.createElement("small"); s.textContent = counter; h.appendChild(s); }
+  const b = document.createElement("div"); b.className = "body";
+  b.innerHTML = '<div class="skel"><i></i><i></i><i></i></div><div class="progress">Leyendo tu selección…</div>';
+  n.append(h, b);
+  if (after && after.parentNode) after.after(n); else $("noteList").appendChild(n);
+  panelRO.observe(n);
+  if (scroll || $("noteList").children.length === 1) state.notePage = [...$("noteList").children].indexOf(n);
+  updatePager();
+  queuePlace(); if (MOBILE.matches && !EINK() && scroll && $("noteList").children.length > 1) n.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+  return n;
+}
+function noteProgress(n, text) { const p = n && n.querySelector(".progress"); if (p) p.textContent = text; }
+function fillNote(n, md, { title = null, compactIfEmpty = true } = {}) {
+  if (!n) return;
+  if (title) n.querySelector("h3 span").textContent = title;
+  const b = n.querySelector(".body"); b.innerHTML = mdToHtml(md); b.classList.add("ready"); n.classList.remove("loading");
+  // ayuda que no aplica («no hay phrasal verbs»…): se encoge para no ocupar espacio
+  const plain = md.replace(/[*_`#>]/g, "").trim();
+  if (compactIfEmpty && plain.length < 140 && /^(no (hay|aplica|es un verbo|se (encontr|identific))|ninguno|ninguna|sin )/i.test(plain)) n.classList.add("compact");
+  queuePlace();
+}
+function failNote(n, msg) { if (!n) return; n.classList.add("error"); fillNote(n, msg, { compactIfEmpty: false }); }
+
+function openNotes(text, kind) {
+  $("selKind").textContent = KIND_ES[kind]; $("selText").textContent = text.length > 300 ? text.slice(0, 300) + "…" : text;
+  $("noteList").innerHTML = ""; state.notePage = 0; state.conjP = null; updatePager();
+  $("readerPanel").classList.add("notes-open");
+  const box = $("notes"); box.hidden = false; box.classList.remove("enter"); void box.offsetWidth; box.classList.add("enter");
+  placeNotes();
+  // en el celular la ayuda ocupa la parte de abajo: el pasaje sube para quedar visible
+  if ((MOBILE.matches || EINK()) && state.anchor && state.anchor.el) state.anchor.el.scrollIntoView({ block: "start", behavior: motion() });
+  // viñetas: la selección se centra en la pantalla, para que quepan las notas arriba y abajo
+  if (COMIC()) setTimeout(() => {
+    const b = bracketRect(), m = $("readerPanel").getBoundingClientRect(), sc = scroller();
+    if (b && sc) { sc.scrollTop += (b.top + b.bottom) / 2 - (m.top + m.height * 0.48); queuePlace(); }
+  }, 60);
+}
+function closeNotes() { $("spot").hidden = true; $("notes").hidden = true; $("noteList").innerHTML = ""; state.anchor = null; $("readerPanel").classList.remove("notes-open"); updatePager(); }
+// Tinta electrónica: una nota a la vez, con «‹ Anterior · 2 / 5 · Siguiente ›» (sin desplazar ni deslizar).
+function updatePager() {
+  const ns = [...$("noteList").children], on = EINK() && ns.length > 1;
+  ns.forEach((n, k) => { const t = n.querySelector("h3 > span"); if (t) t.dataset.n = k + 1; });   // número de lectura (1, 2, 3…)
+  state.notePage = clamp(state.notePage, 0, Math.max(0, ns.length - 1));
+  ns.forEach((n, k) => n.classList.toggle("off", EINK() && k !== state.notePage));
+  $("notePager").hidden = !on;
+  if (on) {
+    $("notePos").textContent = (state.notePage + 1) + " / " + ns.length;
+    $("notePrev").disabled = state.notePage === 0; $("noteNext").disabled = state.notePage === ns.length - 1;
+  }
+  $("noteList").scrollTop = 0;
+}
+$("notePrev").onclick = () => { state.notePage--; updatePager(); };
+$("noteNext").onclick = () => { state.notePage++; updatePager(); };
+function closeAnalysis() { closeNotes(); clearMarks(); }
+$("closeNotes").onclick = closeAnalysis;
+$("closeMarks").onclick = closeAnalysis;
+
+// Posición: en el margen libre junto al pasaje; si no cabe, debajo (o encima) de la selección. En el celular es una hoja abajo (CSS).
+function anchorRect() {
+  const a = state.anchor; if (!a) return null;
+  let r;
+  if (a.el && a.el.isConnected) { const e = a.el.getBoundingClientRect(); r = { left: e.left + a.dx, top: e.top + a.dy }; } else r = { left: a.dx, top: a.dy };
+  if (state.epub) { const f = $("epubFrame").getBoundingClientRect(); r.left += f.left; r.top += f.top; }
+  return { left: r.left, top: r.top, bottom: r.top + a.h, right: r.left + a.w };
+}
+function columnRect() {
+  if (state.epub) {
+    const d = $("epubFrame").contentDocument, b = d && d.body;
+    if (b) { const r = b.getBoundingClientRect(), f = $("epubFrame").getBoundingClientRect(); return { left: r.left + f.left, right: r.right + f.left }; }
+  }
+  const r = $("reader").getBoundingClientRect(); return { left: r.left, right: r.right };
+}
+function placeNotes() {
+  const box = $("notes");
+  if (box.hidden || MOBILE.matches || EINK() || COMIC()) {
+    if ($("readerPanel").classList.contains("split")) { $("readerPanel").classList.remove("split"); clearPanelStyles(); }
+  }
+  if (box.hidden || MOBILE.matches || EINK()) { $("spot").hidden = true; return; }
+  if (COMIC()) return placeComic();
+  const m = $("readerPanel").getBoundingClientRect(), a = anchorRect(), col = columnRect();
+  const right = m.right - col.right - 20, left = col.left - m.left - 20, side = Math.max(right, left);
+  // con espacio en ambos márgenes y más de una nota: repartirlas a los dos lados
+  const split = Math.min(left, right) >= 250 && $("noteList").children.length > 1;
+  $("readerPanel").classList.toggle("split", split);
+  if (split) return placeSplit(m, a, col, Math.min(380, left), Math.min(380, right));
+  clearPanelStyles();
+  // en el margen si caben al menos 270 px; si no, junto a la selección con ancho fijo
+  const W = side >= 270 ? Math.min(380, side) : Math.min(370, m.width - 24);
+  box.style.width = W + "px";
+  let x, y; const h = box.offsetHeight;
+  const ar = a || { left: col.left, right: col.left, top: m.top + 40, bottom: m.top + 60 };
+  if (side >= 270 && right >= left) { x = col.right - m.left + 8; y = ar.top - m.top - 8; }
+  else if (side >= 270) { x = col.left - m.left - W - 8; y = ar.top - m.top - 8; }
+  else {
+    x = clamp(ar.left - m.left - 12, 8, m.width - W - 8);
+    y = ar.bottom - m.top + 10;                                         // debajo de la selección…
+    if (y + h > m.height - 8 && ar.top - m.top - h - 10 > 8) y = ar.top - m.top - h - 10;   // …o encima si no cabe
+  }
+  box.style.left = x + "px"; box.style.top = clamp(y, 8, Math.max(8, m.height - h - 8)) + "px";
+}
+// Dos columnas: la izquierda lleva los botones de la selección y las notas 1…k; la derecha, las notas k+1…N y la pregunta.
+// Cada columna empieza a la altura de la selección y se sube lo necesario para caber en la pantalla.
+function placeSplit(m, a, col, wl, wr) {
+  const notes = [...$("noteList").children], gap = 8, head = document.querySelector("#notes .notes-head"), ask = $("askForm");
+  const avail = m.height - 16;
+  // altura natural de cada caja con el ancho de su columna (sin el tope de una pasada anterior)
+  const measure = (el, w) => { el.style.maxHeight = "none"; el.style.width = w + "px"; return el.offsetHeight; };
+  const hHead = measure(head, wl), hAsk = measure(ask, wr);
+  const hl = notes.map((n) => measure(n, wl)), hr = notes.map((n) => measure(n, wr));
+  // reparto en orden de lectura (1…k a la izquierda, el resto a la derecha) que deja las columnas más parejas en altura
+  const colH = (hs) => hs.reduce((t, h) => t + h, 0) + gap * Math.max(0, hs.length - 1);
+  let k = Math.ceil(notes.length / 2), best = Infinity;
+  for (let j = 1; j < notes.length; j++) {
+    const worst = Math.max(colH([hHead, ...hl.slice(0, j)]), colH([...hr.slice(j), hAsk]));
+    if (worst < best - 0.5) { best = worst; k = j; }
+  }
+  const columns = [
+    { x: col.left - m.left - wl - 10, w: wl, els: [head, ...notes.slice(0, k)], hs: [hHead, ...hl.slice(0, k)] },
+    { x: col.right - m.left + 10, w: wr, els: [...notes.slice(k), ask], hs: [...hr.slice(k), hAsk] },
+  ];
+  const top0 = (a ? a.top - m.top : 40) - 8;
+  for (const c of columns) {
+    // si la columna no cabe en la ventana, las cajas largas se recortan (con su propio scroll) y las cortas quedan enteras
+    const fixed = [c.els[0] === head ? 0 : -1, c.els.length - 1].filter((i) => i >= 0 && (c.els[i] === head || c.els[i] === ask));
+    let room = avail - gap * (c.els.length - 1) - fixed.reduce((t, i) => t + c.hs[i], 0);
+    const flex = c.hs.map((h, i) => [h, i]).filter(([, i]) => !fixed.includes(i)).sort((x, y) => x[0] - y[0]);
+    const hs = [...c.hs];
+    if (colH(c.hs) > avail) {
+      let left = flex.length;
+      for (const [h, i] of flex) {
+        const share = Math.max(90, room / left);
+        if (h <= share) { room -= h; } else { hs[i] = share; room -= share; c.els[i].style.maxHeight = Math.floor(share) + "px"; }
+        left--;
+      }
+    }
+    c.els.forEach((el, i) => el.classList.toggle("capped", hs[i] < c.hs[i] - 1));
+    const total = colH(hs);
+    let y = clamp(top0, 8, Math.max(8, m.height - total - 8));
+    c.els.forEach((el, i) => { el.style.left = c.x + "px"; el.style.top = y + "px"; y += hs[i] + gap; });
+  }
+}
+function clearPanelStyles() {
+  for (const el of [document.querySelector("#notes .notes-head"), ...$("noteList").children, $("askForm")])
+    if (el) { ["left", "top", "width", "max-height"].forEach((p) => el.style.removeProperty(p)); el.classList.remove("capped"); }
+}
+let placeRaf = 0;
+function queuePlace() { cancelAnimationFrame(placeRaf); placeRaf = requestAnimationFrame(placeNotes); }
+window.addEventListener("resize", queuePlace);
+new ResizeObserver(queuePlace).observe($("notes"));
+
+/* ---------- prueba «Viñetas» ---------- */
+// La selección queda al centro (el resto del libro se atenúa) y las cajas se acomodan alrededor, una pegada a otra:
+// cada caja prueba posiciones junto a lo ya colocado (a la derecha, izquierda, arriba o abajo de cada pieza) y se queda
+// con la más cercana al centro de la selección, sin encimarse y dentro de la ventana. Resultado: un anillo tipo masonry.
+const COMIC = () => $("readerPanel").classList.contains("comic");
+const panelRO = new ResizeObserver(() => { if (COMIC() || $("readerPanel").classList.contains("split")) queuePlace(); });
+const comicPanels = () => [...$("noteList").children, document.querySelector("#notes .notes-head"), $("askForm")].filter(Boolean);
+comicPanels().forEach((el) => panelRO.observe(el));
+// Área real de la selección: de «[» a «]», medida en vivo (los corchetes y las marcas cambian el renglón donde cae cada palabra).
+function bracketRect() {
+  const root = rroot(), o = root && root.querySelector(".rb-br.open"), c = root && root.querySelector(".rb-br.close");
+  if (!o || !c) return anchorRect();
+  const r = o.ownerDocument.createRange(); r.setStartBefore(o); r.setEndAfter(c);
+  const rs = [...r.getClientRects()].filter((x) => x.width || x.height); if (!rs.length) return anchorRect();
+  const f = state.epub ? $("epubFrame").getBoundingClientRect() : { left: 0, top: 0 };
+  return { left: Math.min(...rs.map((x) => x.left)) + f.left, right: Math.max(...rs.map((x) => x.right)) + f.left,
+           top: Math.min(...rs.map((x) => x.top)) + f.top, bottom: Math.max(...rs.map((x) => x.bottom)) + f.top };
+}
+function placeComic() {
+  const m = $("readerPanel").getBoundingClientRect(), a = bracketRect(), spot = $("spot");
+  const W = m.width, H = m.height, gap = 6, pad = 5;
+  const S = a ? { x: a.left - m.left - pad, y: a.top - m.top - pad, w: a.right - a.left + 2 * pad, h: a.bottom - a.top + 2 * pad }
+              : { x: W / 2 - 60, y: H / 3, w: 120, h: 30 };
+  spot.hidden = !a;
+  Object.assign(spot.style, { left: S.x + "px", top: S.y + "px", width: S.w + "px", height: S.h + "px" });
+  const cx = S.x + S.w / 2, cy = S.y + S.h / 2, placed = [S];
+  // obstáculos: la leyenda y el ✕ del párrafo deben seguir visibles
+  const block = (r, dx = 0, dy = 0) => placed.push({ x: r.left + dx - m.left - 2, y: r.top + dy - m.top - 2, w: r.width + 4, h: r.height + 4 });
+  if (!$("legend").hidden) block($("legend").getBoundingClientRect());
+  const pe = state.marks.paras.length && paraEl(state.marks.paras[0]), xb = pe && pe.querySelector(".close-an");
+  let topY = S.y;   // la fila de arriba termina sobre la selección y sobre el ✕ del párrafo
+  if (xb) { const f = state.epub ? frame().getBoundingClientRect() : { left: 0, top: 0 }; block(xb.getBoundingClientRect(), f.left, f.top); topY = Math.min(topY, placed[placed.length - 1].y); }
+  const hit = (r) => placed.some((p) => r.x < p.x + p.w + gap - 0.5 && r.x + r.w + gap - 0.5 > p.x && r.y < p.y + p.h + gap - 0.5 && r.y + r.h + gap - 0.5 > p.y);
+  // Orden de lectura de historieta: la primera mitad de las notas en una fila arriba de la selección (1 2 3, de izquierda
+  // a derecha) y el resto en una fila abajo (4 5 6). Cada columna se pega a la selección (masonry). Si no caben, anillo.
+  const notes = [...$("noteList").children], cw = 272;
+  const per = Math.max(1, Math.min(3, Math.floor((W - 16 + gap) / (cw + gap))));
+  const nUp = Math.min(per, Math.ceil(notes.length / 2));
+  const rows = [notes.slice(0, nUp), ...Array.from({ length: Math.ceil((notes.length - nUp) / per) }, (_, k) => notes.slice(nUp + k * per, nUp + (k + 1) * per))];
+  const trial = [], tryRows = () => {
+    let below = S.y + S.h + gap, k = 0;
+    for (const [ri, row] of rows.entries()) {
+      if (!row.length) continue;
+      const rw = row.length * cw + (row.length - 1) * gap, x0 = Math.min(Math.max(8, cx - rw / 2), W - 8 - rw);
+      const hs = row.map((el) => { el.style.width = cw + "px"; return el.offsetHeight; }), rh = Math.max(...hs);
+      for (const [j, el] of row.entries()) {
+        const r = ri === 0 ? { x: x0 + j * (cw + gap), y: topY - gap - hs[j], w: cw, h: hs[j] }    // arriba: pegadas por abajo
+                           : { x: x0 + j * (cw + gap), y: below, w: cw, h: hs[j] };              // abajo: pegadas por arriba
+        if (r.x < 8 || r.y < 8 || r.y + r.h > H - 8 || hit(r)) return false;
+        trial.push([el, r]); k++;
+      }
+      if (ri > 0) below += rh + gap;
+    }
+    return true;
+  };
+  const rowsOk = tryRows();
+  if (rowsOk) for (const [el, r] of trial) { placed.push(r); el.style.left = r.x + "px"; el.style.top = r.y + "px"; }
+  let prev = null;   // anillo: la nota anterior atrae a la siguiente, así los números forman un camino 1 → 2 → 3…
+  for (const el of comicPanels()) {
+    if (rowsOk && el.classList.contains("note")) continue;
+    const w = el.classList.contains("note") ? 272 : el.id === "askForm" ? 300 : 276;
+    el.style.width = w + "px";
+    const h = el.offsetHeight;
+    let best = null, bestScore = Infinity;
+    for (const p of placed) {
+      const cands = [];
+      for (const y of [p.y, p.y + p.h - h, p.y + (p.h - h) / 2]) cands.push([p.x + p.w + gap, y], [p.x - gap - w, y]);
+      for (const x of [p.x, p.x + p.w - w, p.x + (p.w - w) / 2]) cands.push([x, p.y + p.h + gap], [x, p.y - gap - h]);
+      for (const [x, y] of cands) {
+        const r = { x, y, w, h };
+        if (hit(r)) continue;
+        const out = Math.max(0, 8 - x) + Math.max(0, x + w - (W - 8)) + Math.max(0, 8 - y) + Math.max(0, y + h - (H - 8));
+        let score = Math.hypot(x + w / 2 - cx, (y + h / 2 - cy) * 1.3) + out * 40;     // 1.3: el anillo se aplana como la página
+        if (prev) score += 0.9 * Math.hypot(x + w / 2 - (prev.x + prev.w / 2), y + h / 2 - (prev.y + prev.h / 2));
+        if (score < bestScore) { bestScore = score; best = r; }
+      }
+    }
+    best = best || { x: 8, y: 8, w, h };
+    placed.push(best); if (el.classList.contains("note")) prev = best;
+    el.style.left = best.x + "px"; el.style.top = best.y + "px";
+  }
+}
+// «Viñetas» es una preferencia; solo se aplica en pantallas amplias y fuera de tinta electrónica.
+function applyLayout() {
+  const on = $("comicMode").checked && !MOBILE.matches && !EINK();
+  $("readerPanel").classList.toggle("comic", on);
+  if (!on) { $("spot").hidden = true; comicPanels().forEach((el) => ["left", "top", "width"].forEach((k) => el.style.removeProperty(k))); }
+  queuePlace();
+}
+$("comicMode").onchange = (e) => { store("rb-comic", e.target.checked ? "1" : "0"); applyLayout(); };
+MOBILE.addEventListener("change", applyLayout);
+
+/* ---------- transmisión SSE (fetch + ReadableStream) ---------- */
+const STEP_ES = { buscar_en_libro: "Buscando el contexto en el libro…", analizar_estructura: "Analizando la estructura…",
+                  pronunciar: "Generando el audio…", guardar_vocabulario: "Preparando el guardado…" };
+async function streamSSE(url, body) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) { let d = r.statusText; try { d = (await r.json()).detail; } catch (e) {} throw new Error(typeof d === "string" ? d : JSON.stringify(d)); }
+  const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = "";
+  for (;;) {
+    const { value, done } = await reader.read(); if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf("\n\n")) >= 0) {
+      const raw = buf.slice(0, i); buf = buf.slice(i + 2);
+      for (const line of raw.split("\n")) if (line.startsWith("data: ")) handle(JSON.parse(line.slice(6)));
+    }
+  }
+}
+function handle(ev) {
+  if (ev.type !== "token") logEvent(ev);
+  const n = state.target;
+  switch (ev.type) {
+    case "token": // el texto crudo NO se muestra: solo se cuenta para dar una señal de avance
+      state.words += (ev.text.match(/\S+/g) || []).length; noteProgress(n, "Redactando · " + state.words + " palabras"); break;
+    case "tool_call": if (STEP_ES[ev.name]) noteProgress(n, STEP_ES[ev.name]); break;
+    case "retry": noteProgress(n, "El servicio pidió esperar unos segundos…"); break;
+    case "offline": setStatus(ev.detail, true); break;
+    case "interrupt": noteProgress(n, "Esperando tu aprobación…"); openModal(ev.value || {}); break;
+    case "error":
+      failNote(n, /413|too large|tokens per minute|rate.?limit|TPM/i.test(ev.detail || "")
+        ? "Groq rechazó la petición por su límite gratuito de tokens por minuto. Espera un minuto y vuelve a intentarlo; si se repite, pulsa **Nueva conversación**."
+        : "No se pudo completar. Abre **Actividad** para ver el detalle o inténtalo de nuevo.");
+      break;
+    case "audio": {
+      if (!n) break;
+      const au = document.createElement("audio"); au.controls = true; au.src = ev.audio_url; n.appendChild(au); au.play().catch(() => {}); break;
+    }
+    case "answer":
+      if (ev.text) { (state.onAnswer || ((md) => fillNote(n, md)))(ev.text); addAgentTerms(ev.text); }
+      break;
+    case "done":
+      if (!ev.pending_approval) {
+        if (n && n.classList.contains("loading")) fillNote(n, "Sin respuesta del agente.");
+        setBusy(false); refreshProfile();
+      }
+      break;
+  }
+}
+function setBusy(b) {
+  state.busy = b;
+  for (const id of ["pronounce", "save", "askBtn"]) $(id).disabled = b;
+  document.querySelectorAll(".note .more").forEach((x) => (x.disabled = b));
+}
+// Un pedido al agente: llena `note` (o lo que decida onAnswer).
+async function ask(question, note, onAnswer = null) {
+  if (state.busy) { setStatus("Espera a que termine la ayuda en curso."); return false; }
+  if (!question.trim()) { setStatus("Escribe una pregunta.", true); return false; }
+  state.target = note; state.onAnswer = onAnswer; state.words = 0;
+  setBusy(true);
+  try { await streamSSE("/api/ask", { thread_id: state.thread, selection: state.selection, question }); }
+  catch (e) { failNote(note, e.message); logEvent({ type: "error", detail: e.message }); setBusy(false); }
+  return true;
+}
+
+/* ---------- qué se pide: todo de una vez o paso a paso ---------- */
+// La selección y su pasaje van explícitos en la pregunta: en hilos largos el modelo ignora la del prompt de sistema.
+const quoted = () => "«" + (state.selection.length > 480 ? state.selection.slice(0, 480) : state.selection) + "»";
+const BRIEF = " Responde breve, sin encabezados.";
+// Lo que un estudiante necesita de lo que lee: entender (significado, palabras, idea) y aprender (verbos, gramática, uso).
+const STEPS = {
+  word: [
+    ["Significado", () => "Dame SOLO el significado de " + quoted() + " en este contexto: la traducción y, si hace falta, una línea de aclaración." + BRIEF],
+    ["Uso y gramática", () => "Ahora, sobre " + quoted() + ": categoría gramatical, familia de palabras (sustantivo, verbo, adjetivo, adverbio), la preposición que suele llevar y si forma parte de un phrasal verb o expresión en este pasaje. Máximo 4 viñetas cortas." + BRIEF],
+    ["Conjugación y tiempo verbal", () => "Si " + quoted() + " es un verbo: en qué tiempo verbal aparece aquí (nombre en inglés y en español), cómo se forma y por qué se usa; luego sus formas base · pasado · participio · -ing (di si es irregular). Si no es un verbo, responde solo: No es un verbo." + verbHints() + BRIEF],
+    ["Ejemplos en otros contextos", () => "Escribe 3 oraciones nuevas y cortas en inglés, en contextos distintos al libro, que usen " + quoted() + " con el mismo sentido; cada una en su viñeta con su traducción (*oración en inglés* — traducción)." + BRIEF],
+    ["Otras formas de decirlo", () => "Da 2 o 3 formas alternativas de decir " + quoted() + " en inglés (sinónimos o paráfrasis), cada una en su viñeta con su matiz o registro (más común, formal, informal, antiguo) y si cambia el sentido." + BRIEF],
+    ["En este pasaje", () => "Explica en máximo 50 palabras qué aporta " + quoted() + " al sentido de este pasaje." + BRIEF],
+    ["Para mejorar tu inglés", () => "Para aprender inglés con " + quoted() + ": collocations (palabras con las que suele ir) y, SOLO si aplican, el falso amigo y la pronunciación difícil. Máximo 4 viñetas; no menciones lo que no aplique." + BRIEF],
+  ],
+  many: [
+    ["Significado", () => "Dame SOLO el significado de todo " + quoted() + " en este contexto: una traducción natural al español y, si hace falta, una línea de aclaración." + BRIEF],
+    ["Palabras clave y phrasal verbs", () => "Ahora explica las palabras difíciles y los phrasal verbs de " + quoted() + " en máximo 4 viñetas (**término** = significado). Si no hay, responde: No hay palabras difíciles." + BRIEF],
+    ["Tiempos verbales", () => "Lista los verbos de " + quoted() + " (máximo 5), una viñeta por verbo: **verbo tal como aparece** → tiempo verbal en inglés y en español, cómo se forma y por qué el autor lo usa; si es irregular, agrega base · pasado · participio." + verbHints() + BRIEF],
+    ["Estructura y conectores", () => "Desglosa " + quoted() + " por partes, en orden: sujeto, verbo, complementos y oraciones subordinadas (cada parte en **negritas** con su función), y señala conectores y estructuras (voz pasiva, condicionales, relativas). Máximo 6 viñetas cortas." + BRIEF],
+    ["Ejemplos en otros contextos", () => "Escribe 3 oraciones nuevas y cortas en inglés, en contextos distintos al libro, que reutilicen la expresión o estructura clave de " + quoted() + " con el mismo sentido; cada una en su viñeta con su traducción (*oración en inglés* — traducción)." + BRIEF],
+    ["Otras formas de decirlo", () => "Da 2 o 3 formas alternativas de decir " + quoted() + " (o su expresión clave) en inglés: otros verbos, sinónimos o paráfrasis, cada una en su viñeta con su matiz o registro (más común, formal, informal, antiguo)." + BRIEF],
+    ["Idea del autor", () => "En máximo 50 palabras: ¿qué quiere decir el autor con " + quoted() + " en este pasaje?" + BRIEF],
+    ["Para mejorar tu inglés", () => "Para mejorar mi inglés con " + quoted() + ": expresiones o collocations útiles para reutilizar, registro (formal o informal), un error típico de hispanohablantes y, SOLO si hay, falsos amigos. Máximo 4 viñetas; no menciones lo que no aplique." + BRIEF],
+  ],
+};
+// Verbos que las reglas del lector ya identificaron en la selección (tiempo y si es irregular): orientan al modelo,
+// que a veces confunde un irregular («fled») con uno regular.
+function verbHints() {
+  const out = [];
+  for (const i of state.marks.paras) {
+    const el = paraEl(i); if (!el) continue;
+    const text = el.textContent;
+    for (const sp of state.marks.spans[i] || []) {
+      if (sp.kind !== "tense" && !sp.label.startsWith("voz pasiva")) continue;
+      const w = text.slice(sp.start, sp.end);
+      if (!state.selection.includes(w) || out.some((o) => o.startsWith(w + " ="))) continue;
+      out.push(w + " = " + sp.label.replace(/\s*\((?!verbo irregular)[^)]*\)$/, ""));
+    }
+  }
+  return out.length ? " Detectado por reglas (verifícalo): " + out.slice(0, 6).join("; ") + "." : "";
+}
+function withContext(q) { // agrega el pasaje del libro; si no cabe en el límite de la API (1600 caracteres), se recorta
+  if (!state.ctx) return q;
+  const room = 1600 - q.length - 1;
+  if (room >= state.ctx.length) return q + "\n" + state.ctx;
+  return room < 120 ? q : q + "\n" + state.ctx.slice(0, room - 2) + "…»";
+}
+function runStep(i, after = null) {
+  const steps = STEPS[state.kind === "word" ? "word" : "many"];
+  const [title, q] = steps[i];
+  const note = makeNote(title, { after, counter: (i + 1) + " de " + steps.length });
+  ask(i === 0 ? withContext(q()) : q(), note, (md) => {
+    fillNote(note, md);
+    if (/tiempo|conjug/i.test(title)) addConjugation(note);
+    if (i + 1 < steps.length) {
+      const more = document.createElement("button"); more.type = "button"; more.className = "more"; more.textContent = steps[i + 1][0];
+      more.title = "Ver más: " + steps[i + 1][0];
+      more.onclick = () => {
+        if (state.busy) return; more.remove();
+        const nx = note.nextElementSibling; runStep(i + 1, nx && nx.classList.contains("conj") ? nx : note);
+      };
+      note.appendChild(more);
+    }
+  });
+}
+// primero lo más importante: significado; luego palabras, verbos, estructura, idea del autor y lo que conviene aprender
+function priority(title) {
+  const t = title.toLowerCase();
+  if (/sin conexi/.test(t)) return -1;                                // aviso sin red: siempre primero
+  if (/ejemplo/.test(t)) return 3.5;                                   // antes que /contexto/ (idea del autor)
+  if (/otras formas|alternativ|sin[oó]nim|decirlo/.test(t)) return 3.6;
+  if (/signific|traduc|sentido|quiere decir|definici/.test(t)) return 0;
+  if (/^uso|palabra|phrasal|unidad|expresi|vocab/.test(t)) return 1;
+  if (/tiempo|verbal|conjug/.test(t)) return 2;
+  if (/estructura|gram|conector|condicional/.test(t)) return 3;
+  if (/idea|autor|contexto|pasaje/.test(t)) return 4;
+  if (/mejorar|aprend/.test(t)) return 5;
+  return 6;
+}
+function splitSections(md) {
+  const sections = []; let cur = { title: "Explicación", lines: [] };
+  for (const line of md.split("\n")) {
+    const m = line.match(/^\s*#{1,6}\s+(.*)$/);
+    if (m) { if (cur.lines.join("").trim()) sections.push(cur); cur = { title: m[1].replace(/[*_`#]/g, "").replace(/^[^\p{L}\d]+/u, "").replace(/^\d+\s*[.)]\s*/, "").trim() || "Explicación", lines: [] }; }
+    else cur.lines.push(line);
+  }
+  if (cur.lines.join("").trim()) sections.push(cur);
+  return sections.map((s, i) => ({ ...s, p: priority(s.title), i })).sort((a, b) => a.p - b.p || a.i - b.i);
+}
+async function runFull() {
+  const note = makeNote("Preparando tu ayuda");
+  const word = state.kind === "word";
+  const titles = STEPS[word ? "word" : "many"].map((x) => x[0]);
+  const q = "Explícame esta selección en su contexto: " + quoted() + ". Responde en secciones breves con encabezados ### en este orden: " +
+            titles.join(", ") + ". En «" + titles[2] + "»: " +
+            (word ? "si es verbo, su tiempo (inglés y español), cómo se forma y base · pasado · participio · -ing. "
+                  : "cada verbo con su tiempo (inglés y español), cómo se forma y por qué se usa. ") +
+            (word ? "" : "En «Estructura y conectores»: desglosa por partes (sujeto, verbo, complementos, subordinadas) con su función. ") +
+            "En «Ejemplos en otros contextos»: 3 oraciones nuevas y cortas en inglés que " + (word ? "usen la palabra" : "reutilicen la expresión clave") +
+            " con el mismo sentido, cada una con su traducción (*inglés* — español). " +
+            "En «Otras formas de decirlo»: 2 o 3 alternativas en inglés (otros verbos, sinónimos o paráfrasis) con su matiz o registro. " +
+            "En «Para mejorar tu inglés»: collocations, falsos amigos, registro o un error típico de hispanohablantes. " +
+            "Omite la sección que no aplique. Máximo 4 viñetas o 50 palabras por sección (6 en la estructura).";
+  addConjugation(null);   // la tabla (por reglas) se pide ya, en paralelo con el modelo
+  // espera (un momento como máximo) las marcas del párrafo para pasar los verbos detectados
+  await Promise.race([state.marksReady, new Promise((r) => setTimeout(r, 1500))]);
+  ask(withContext(q + verbHints()), note, (md) => {
+    // sin red, la web ya muestra la tabla de conjugación completa: se omite el resumen de la respuesta local
+    const secs = splitSections(md).filter((s, _, all) => !(/^conjugación \(/i.test(s.title) && all.some((x) => /sin conexi/i.test(x.title))));
+    if (!secs.length) { fillNote(note, md, { title: "Explicación" }); return; }
+    fillNote(note, secs[0].lines.join("\n"), { title: secs[0].title });
+    let prev = note;
+    const made = [note];
+    for (const s of secs.slice(1)) { const n = makeNote(s.title, { after: prev, scroll: false }); fillNote(n, s.lines.join("\n")); prev = n; made.push(n); }
+    const tense = made.find((n) => /tiempo|conjug/i.test(n.querySelector("h3 span").textContent));
+    addConjugation(tense || made[0]);
+  });
+}
+
+// Conjugación completa del verbo de la selección (hasta 4 palabras), calculada por reglas en el servidor: sin modelo.
+function conjData() {
+  if (state.conjP) return state.conjP;
+  state.conjP = (async () => {
+    const sel = state.selection.trim();
+    if (!sel || sel.split(/\s+/).length > 4) return null;
+    await Promise.race([state.marksReady, new Promise((r) => setTimeout(r, 1500))]);
+    let context = "", marked = false, label = "";
+    for (const i of state.marks.paras) {
+      const el = paraEl(i); if (!el) continue;
+      const text = el.textContent; if (!text.includes(sel)) continue;
+      context = text;
+      const s0 = text.indexOf(sel), s1 = s0 + sel.length;
+      for (const sp of state.marks.spans[i] || []) if (sp.kind === "tense" && sp.start < s1 && sp.end > s0) { marked = true; label = sp.label; }
+      break;
+    }
+    try {
+      const r = await fetch("/api/conjugate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: sel, context, marked }) });
+      const v = r.ok ? (await r.json()).verb : null;
+      if (v) v.label = label;
+      return v;
+    } catch (e) { return null; }
+  })();
+  return state.conjP;
+}
+async function addConjugation(after) {
+  const myAnchor = state.anchor, v = await conjData();
+  if (!after || !v || !after.isConnected || state.anchor !== myAnchor || document.querySelector("#noteList .conj")) return null;
+  const n = makeNote("Conjugación: " + v.base, { after, scroll: false }); n.classList.add("conj");
+  const b = n.querySelector(".body"); b.innerHTML = ""; b.classList.add("ready"); n.classList.remove("loading");
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const f = v.forms, fp = el("p", "cj-forms");
+  [["base", f.base], ["3.ª persona", f.third], ["pasado", f.past.replace("/", " / ")], ["participio", f.participle.replace("/", " / ")], ["-ing", f.ing]]
+    .forEach(([k, w], i) => { if (i) fp.append(" · "); const x = el("b", null, w); x.title = k; fp.append(x); });
+  fp.append(" ", el("span", "cj-tag", f.irregular ? "irregular" : "regular"));
+  b.append(fp);
+  // el tiempo que aparece en el texto: el de las marcas del lector o, si no hay, el que delata la forma
+  const w = v.found.toLowerCase();
+  const now = (v.label.match(/^[a-záéíóú ]+?(?= \(|$)/) || [""])[0].trim() ||
+              (w === f.third || (w === f.base && w !== "be") ? "presente simple" : f.past.split("/").includes(w) ? "pasado simple" : "");
+  const groups = {};
+  for (const t of v.tenses) (groups[t.group] = groups[t.group] || []).push(t);
+  const more = el("details", "cj-more"); more.append(el("summary", null, "Futuro y condicional"));
+  for (const [g, ts] of Object.entries(groups)) {
+    const box = el("div", "cj-group"); box.append(el("h4", null, g));
+    for (const t of ts) {
+      const row = el("div", "cj-row" + (now && t.es === now ? " now" : ""));
+      const name = el("div", "cj-name", t.en + " "); name.append(el("small", null, t.es));
+      if (now && t.es === now) name.append(el("span", "cj-here", "en el texto"));
+      row.append(name);
+      for (const [who, form] of t.lines) { const l = el("div", "cj-line"); l.append(el("span", null, who + " "), el("b", null, form)); row.append(l); }
+      box.append(row);
+    }
+    (g === "Futuro" || g === "Condicional" ? more : b).append(box);
+  }
+  b.append(more, el("p", "cj-note", "Tabla generada por reglas de readBetter, sin IA."));
+  queuePlace();
+  return n;
+}
+
+/* ---------- aprobación humana ---------- */
+function openModal(value) {
+  $("modalQuestion").textContent = value.pregunta || "El agente quiere ejecutar una acción sensible.";
+  const dl = $("modalBody"); dl.innerHTML = "";
+  const labels = { word: "Palabra", meaning_es: "Significado", example: "Ejemplo" };
+  for (const a of value.acciones || []) {
+    for (const [k, v] of Object.entries(a.argumentos || {})) {
+      const dt = document.createElement("dt"); dt.textContent = labels[k] || k;
+      const dd = document.createElement("dd"); dd.textContent = typeof v === "string" ? v : JSON.stringify(v);
+      dl.append(dt, dd);
+    }
+  }
+  $("modal").style.display = "flex"; $("approve").disabled = false; $("reject").disabled = false; $("approve").focus();
+}
+async function decide(approved) {
+  $("modal").style.display = "none"; noteProgress(state.target, approved ? "Guardando en tu vocabulario…" : "Cancelando…");
+  try { await streamSSE("/api/resume", { thread_id: state.thread, approved }); }
+  catch (e) { failNote(state.target, e.message); logEvent({ type: "error", detail: e.message }); setBusy(false); }
+}
+$("approve").onclick = () => decide(true);
+$("reject").onclick = () => decide(false);
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if ($("modal").style.display === "flex") decide(false);
+  else if (!$("notes").hidden) closeAnalysis();
+});
+
+/* ---------- lector y selección ---------- */
+// Dos modos: texto plano (txt/pdf: párrafos propios) y EPUB (cada capítulo con su HTML original, en un iframe sin scripts).
+const BLOCKS = "p,h1,h2,h3,h4,h5,h6,li,blockquote,figcaption,dt,dd,td,th,pre,div";
+function frameCss(t, dark, sc = 1, eink = false) {
+  return `
+  html { font-size: ${Math.round(118 * sc)}%; background: ${t.page} !important; }
+  body { max-width: min(40em, 760px); margin: 0 auto !important; padding: 40px 26px 120px !important; box-sizing: border-box; line-height: 1.62; overflow-wrap: break-word;
+         background: ${t.page} !important; color: ${t.ink}; }
+  ${dark || eink ? `body * { color: inherit !important; background-color: transparent !important; border-color: ${t.line} !important; }
+  a { color: rgb(${t.c}) !important; }` : ""}
+  img, video { max-width: 100% !important; height: auto !important; }
+  svg { max-width: 100%; max-height: 95vh; }
+  ::selection { background: rgba(${t.b},.3); }
+  [data-rb-i] { scroll-margin-top: 56px; }
+  .rb-focus { position: relative !important; background: ${t.focus} !important; box-shadow: -12px 0 0 ${t.focus}, 12px 0 0 ${t.focus}, -15px 0 0 rgba(${t.b},.55) !important; border-radius: 2px; padding-right: 22px !important; }
+  mark.an { background: none; color: inherit; padding: 0 1px; border-radius: 3px; cursor: help; }
+  .an-phrasal { background: rgba(${t.a},.14) !important; border-bottom: 2px solid rgba(${t.a},.55) !important; }
+  .an-connector { border-bottom: 2px dotted rgba(${t.c},.6) !important; }
+  .an-structure { background: rgba(${t.b},.13) !important; border-bottom: 2px solid rgba(${t.b},.5) !important; }
+  .an-agent { background: rgba(${t.c},.08) !important; border-bottom: 2px dashed rgba(${t.c},.5) !important; }
+  .an-tense { border-bottom: 2px solid rgba(${t.d},.6) !important; color: rgb(${t.d}) !important; }
+  button.close-an { all: initial; position: absolute; top: -12px; right: -12px; width: 26px; height: 26px; border-radius: 50%; background: ${t.page} !important; cursor: pointer;
+    border: 1px solid rgba(${t.b},.6) !important; color: rgb(${t.b}) !important; display: flex; align-items: center; justify-content: center;
+    font: 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; z-index: 3; }
+  button.close-an::before { content: "✕"; }
+  .pulse { animation: pulse .5s ease-in-out 3; }
+  @keyframes pulse { 50% { transform: scale(1.22); } }
+  .rb-br { user-select: none; pointer-events: none; color: ${t.bracket} !important; font: 700 1.1em -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .rb-br.open::before { content: "["; margin-right: 1px; }
+  .rb-br.close::before { content: "]"; margin-left: 1px; }
+  ${eink ? `* { animation: none !important; transition: none !important; }
+  mark.an { background: none !important; border-bottom: 0 !important; color: inherit !important; text-decoration-thickness: 2px !important; text-underline-offset: 3px; }
+  mark.an-tense { text-decoration: underline solid !important; } mark.an-structure { text-decoration: underline dotted !important; }
+  mark.an-phrasal { text-decoration: underline double !important; } mark.an-connector { text-decoration: underline wavy !important; text-decoration-thickness: 1px !important; }
+  mark.an-agent { text-decoration: underline dashed !important; text-decoration-thickness: 1px !important; }
+  img, svg, video { filter: grayscale(1); } .rb-br { font-size: 1.2em; }` : ""}
+  @media (max-width: 760px) { html { font-size: ${Math.round(106 * sc)}%; } body { padding: 22px 16px 60vh !important; } }`;
+}
+function themeFrame() {
+  const d = $("epubFrame").contentDocument; if (!state.epub || !d || !d.documentElement) return;
+  let st = d.getElementById("rb-theme");
+  if (!st) { st = d.createElement("style"); st.id = "rb-theme"; (d.head || d.documentElement).appendChild(st); }
+  st.textContent = frameCss(tokens(), document.documentElement.dataset.theme === "noche", state.scale, EINK());
+}
+const frame = () => $("epubFrame");
+function rdoc() { return state.epub ? frame().contentDocument : document; }
+function rroot() { const d = rdoc(); return state.epub ? (d && d.body) : $("reader"); }
+const coarse = () => window.matchMedia("(pointer: coarse)").matches;
+
+function renderBook(b) {
+  closeAnalysis(); $("helpBtn").style.display = "none";
+  $("bookTitle").textContent = b.title; $("bookTitle").title = b.title;
+  state.paragraphs = b.paragraphs; state.epub = b.epub || null;
+  $("readerPanel").classList.toggle("epub-mode", !!state.epub);
+  $("chapterBar").hidden = !state.epub; frame().hidden = !state.epub;
+  const r = $("reader"); r.innerHTML = "";
+  if (state.epub) {
+    const sel = $("chapter"); sel.innerHTML = "";
+    state.epub.chapters.forEach((c, i) => { const o = document.createElement("option"); o.value = i; o.textContent = (i + 1) + ". " + c.title; sel.appendChild(o); });
+    state.epubKey = "rb-chap-" + b.title;
+    openChapter(Math.min(+load(state.epubKey) || 0, state.epub.chapters.length - 1));
+    return;
+  }
+  frame().removeAttribute("src");
+  const h = document.createElement("h3"); h.textContent = b.title; r.appendChild(h);
+  b.paragraphs.forEach((p, i) => { const el = document.createElement("p"); el.textContent = p; el.dataset.rbI = i; r.appendChild(el); });
+  $("readerScroll").scrollTop = 0;
+}
+function openChapter(i) {
+  if (!state.epub || i < 0 || i >= state.epub.chapters.length) return;
+  closeAnalysis(); $("helpBtn").style.display = "none";
+  state.chapter = i; $("chapter").value = i; store(state.epubKey, String(i));
+  $("prevChap").disabled = i <= 0; $("nextChap").disabled = i >= state.epub.chapters.length - 1;
+  frame().src = state.epub.chapters[i].href;
+}
+$("chapter").onchange = (e) => openChapter(+e.target.value);
+$("prevChap").onclick = () => openChapter(state.chapter - 1);
+$("nextChap").onclick = () => openChapter(state.chapter + 1);
+frame().addEventListener("load", () => {
+  if (!state.epub) return;
+  const d = frame().contentDocument; if (!d || !d.body) return;
+  // si un enlace interno del libro llevó a otro capítulo, se sincroniza el selector
+  const path = decodeURI(frame().contentWindow.location.pathname);
+  const idx = state.epub.chapters.findIndex((c) => decodeURI(c.href) === path);
+  if (idx >= 0 && idx !== state.chapter) { state.marks = { paras: [], spans: {}, terms: [] }; $("legend").hidden = true; closeNotes();
+    state.chapter = idx; $("chapter").value = idx; store(state.epubKey, String(idx));
+    $("prevChap").disabled = idx <= 0; $("nextChap").disabled = idx >= state.epub.chapters.length - 1; }
+  themeFrame();
+  // párrafos analizables: bloques con texto que no contienen otro bloque con texto
+  let n = 0;
+  for (const el of d.body.querySelectorAll(BLOCKS)) {
+    if (!el.textContent.trim()) continue;
+    if ([...el.querySelectorAll(BLOCKS)].some((c) => c.textContent.trim())) continue;
+    el.dataset.rbI = n++;
+  }
+  d.addEventListener("mouseup", () => setTimeout(onSelection, 0));
+  d.addEventListener("selectionchange", () => { if (!coarse()) return; clearTimeout(selTimer); selTimer = setTimeout(onSelection, 450); });
+  d.addEventListener("click", onMarkTap);
+  d.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("notes").hidden) closeAnalysis(); else pageKeys(e); });
+  frame().contentWindow.addEventListener("scroll", () => { $("helpBtn").style.display = "none"; queuePlace(); }, { passive: true });
+});
+
+function currentSelection() {
+  const d = rdoc(), root = rroot(); if (!d || !root) return null;
+  const s = d.getSelection(); if (!s || s.isCollapsed || !s.rangeCount) return null;
+  const range = s.getRangeAt(0).cloneRange();
+  if (!root.contains(range.startContainer) && !root.contains(range.endContainer)) return null;
+  // el triple clic suele terminar la selección fuera del lector: se recorta al área del libro
+  if (!root.contains(range.startContainer)) range.setStart(root, 0);
+  if (!root.contains(range.endContainer)) range.setEnd(root, root.childNodes.length);
+  const text = range.toString().replace(/\r/g, "").replace(/[ \t]*\n[ \t]*/g, "\n").trim();
+  if (!text) return null;
+  const rects = range.getClientRects();
+  const local = range.getBoundingClientRect();                                  // en coordenadas del documento del libro
+  let rect = rects.length ? rects[rects.length - 1] : local;
+  if (state.epub) { const f = frame().getBoundingClientRect(); rect = { left: rect.left + f.left, bottom: rect.bottom + f.top }; }
+  const paras = [...root.querySelectorAll("[data-rb-i]")].filter((p) => range.intersectsNode(p)).map((p) => +p.dataset.rbI).slice(0, 30);
+  return { text: text.slice(0, 6000), paras, rect, local, range };
+}
+function onSelection() {
+  const sel = currentSelection(); const btn = $("helpBtn");
+  if (!sel) { btn.style.display = "none"; state.pending = null; return; }
+  const locked = state.marks.paras;
+  if (locked.length && !sel.paras.every((i) => locked.includes(i))) {
+    // mientras haya un párrafo en análisis, solo se analiza dentro de él; el ✕ lo libera
+    state.pending = null; btn.classList.add("blocked"); btn.textContent = "Cierra el análisis (✕) para usar otro párrafo";
+  } else {
+    state.pending = sel.text; state.pendingParas = sel.paras; state.pendingRect = sel.local; state.pendingRange = sel.range; btn.classList.remove("blocked");
+    btn.textContent = "Ayudar con " + KIND_BTN[classify(sel.text)];
+  }
+  btn.style.display = "block";
+  const bw = btn.offsetWidth || 160;
+  const top = Math.min(window.innerHeight - 44, sel.rect.bottom + 8), left = Math.min(window.innerWidth - bw - 8, Math.max(8, sel.rect.left));
+  btn.style.top = top + window.scrollY + "px"; btn.style.left = left + window.scrollX + "px";
+}
+document.addEventListener("mouseup", (e) => {
+  if (e.target === $("helpBtn")) return;
+  if (!$("readerScroll").contains(e.target)) { if (!$("notes").contains(e.target)) $("helpBtn").style.display = "none"; return; }
+  setTimeout(onSelection, 0);
+});
+// en pantallas táctiles la selección no dispara mouseup: se escucha el cambio de selección
+let selTimer = null;
+document.addEventListener("selectionchange", () => {
+  if (!coarse() || state.epub) return;
+  clearTimeout(selTimer); selTimer = setTimeout(onSelection, 450);
+});
+// tocar una marca muestra qué es (el title no aparece en pantallas táctiles)
+function onMarkTap(e) {
+  const m = e.target.closest && e.target.closest("mark.an");
+  if (m && rdoc().getSelection().isCollapsed) setStatus("«" + m.textContent + "» · " + m.title);
+}
+$("reader").addEventListener("click", onMarkTap);
+$("readerScroll").addEventListener("scroll", () => { $("helpBtn").style.display = "none"; queuePlace(); }, { passive: true });
+$("helpBtn").addEventListener("click", () => {
+  if ($("helpBtn").classList.contains("blocked")) { // lleva al párrafo en análisis y resalta su ✕
+    $("helpBtn").style.display = "none";
+    const el = paraEl(state.marks.paras[0]); if (!el) return;
+    el.scrollIntoView({ block: "center", behavior: motion() });
+    for (const b of [el.querySelector(".close-an"), $("closeMarks")]) if (b) { b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse"); }
+    return;
+  }
+  const text = state.pending; $("helpBtn").style.display = "none";
+  if (!text) return;
+  if (state.busy) { setStatus("Espera a que termine la ayuda en curso."); return; }
+  state.selection = text; state.kind = classify(text);
+  state.ctx = selectionContext(state.pendingParas, text);
+  // ancla: posición de la selección relativa a su párrafo (sigue al texto al desplazarse)
+  const el = paraEl(state.pendingParas[0]), r = state.pendingRect;
+  if (r) { const e = el ? el.getBoundingClientRect() : { left: 0, top: 0 }; state.anchor = { el, dx: r.left - e.left, dy: r.top - e.top, w: r.width, h: r.height }; }
+  if (state.marks.paras.length) rdoc().getSelection().removeAllRanges(); // mismo párrafo: se conservan las marcas
+  else state.marksReady = showMarks(state.pendingParas);
+  placeBrackets(state.pendingRange); queuePlace();
+  openNotes(text, state.kind);
+  if ($("stepMode").checked) runStep(0); else runFull();
+});
+
+// Texto del libro alrededor de la selección (si es un título, el párrafo que le sigue), para que el agente tenga contexto.
+function selectionContext(paras, sel) {
+  if (!paras || !paras.length) return "";
+  let el = paraEl(paras[0]); if (!el) return "";
+  const norm = (x) => x.replace(/\s+/g, " ").trim();
+  let t = norm(el.textContent), label = "Aparece en este pasaje del libro";
+  if (/^H[1-6]$/.test(el.tagName) || t.length <= norm(sel).length + 15) {   // título o selección = párrafo completo
+    const next = paraEl(paras[paras.length - 1] + 1);
+    if (!/^H[1-6]$/.test(el.tagName) || !next) return "";
+    t = norm(next.textContent); label = "Es un título; el texto que le sigue en el libro";
+  }
+  const i = Math.max(0, t.indexOf(norm(sel).slice(0, 40)));
+  const start = Math.max(0, i - 180), piece = t.slice(start, start + 400);
+  return label + ": «" + (start > 0 ? "…" : "") + piece + (start + 400 < t.length ? "…" : "") + "»";
+}
+
+/* ---------- marcas en el párrafo de la selección ---------- */
+// Se envuelven rangos de texto en <mark> sin tocar el resto del HTML (cursivas, notas, imágenes del EPUB se conservan).
+function paraEl(i) { const r = rroot(); return r ? r.querySelector('[data-rb-i="' + i + '"]') : null; }
+function unpaint(el) {
+  el.querySelectorAll(".close-an").forEach((b) => b.remove());
+  el.querySelectorAll("mark.an").forEach((m) => m.replaceWith(...m.childNodes));
+  el.normalize(); el.classList.remove("rb-focus");
+}
+function wrapRange(el, start, end, kind, label) {
+  const d = el.ownerDocument, w = d.createTreeWalker(el, NodeFilter.SHOW_TEXT), parts = [];
+  let pos = 0, n;
+  while ((n = w.nextNode()) && pos < end) {
+    const len = n.data.length, s = Math.max(start, pos), e = Math.min(end, pos + len);
+    if (s < e) parts.push([n, s - pos, e - pos]);
+    pos += len;
+  }
+  for (const [node, s, e] of parts) {
+    let t = node; if (s > 0) t = t.splitText(s); if (e - s < t.data.length) t.splitText(e - s);
+    const m = d.createElement("mark"); m.className = "an an-" + kind; m.title = label;
+    t.replaceWith(m); m.appendChild(t);
+  }
+}
+function paint(i) {
+  const el = paraEl(i); if (!el) return;
+  unpaint(el);
+  const text = el.textContent;
+  const spans = [...(state.marks.spans[i] || [])];
+  for (const t of state.marks.terms) { // términos que el agente puso en negritas o entre comillas
+    const re = new RegExp("(?<![\\p{L}\\p{N}])" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+") + "(?![\\p{L}\\p{N}])", "giu");
+    for (const m of text.matchAll(re)) {
+      const s = m.index, e = s + m[0].length;
+      if (spans.every((x) => e <= x.start || s >= x.end)) spans.push({ start: s, end: e, kind: "agent", label: "explicado por el agente" });
+    }
+  }
+  spans.sort((a, b) => a.start - b.start);
+  let pos = 0;
+  for (const sp of spans) { if (sp.start < pos || sp.end > text.length) continue; wrapRange(el, sp.start, sp.end, sp.kind, sp.label); pos = sp.end; }
+  const x = el.ownerDocument.createElement("button"); x.type = "button"; x.className = "close-an";
+  x.title = "Cerrar análisis"; x.setAttribute("aria-label", "Cerrar el análisis de este párrafo");
+  x.addEventListener("click", (e) => { e.preventDefault(); closeAnalysis(); });
+  el.append(x);
+  el.classList.add("rb-focus");
+}
+// Corchetes [ ] en los extremos de la selección: elementos vacíos cuyo símbolo es CSS, así no alteran el texto que se analiza.
+function removeBrackets() {
+  const root = rroot(); if (!root) return;
+  root.querySelectorAll(".rb-br").forEach((b) => { const p = b.parentNode; b.remove(); p.normalize(); });
+}
+function placeBrackets(range) {
+  removeBrackets();
+  if (!range || range.collapsed) return;
+  const d = range.startContainer.ownerDocument, mk = (cls) => { const b = d.createElement("span"); b.className = "rb-br " + cls; b.setAttribute("aria-hidden", "true"); return b; };
+  try {
+    const end = range.cloneRange(); end.collapse(false); end.insertNode(mk("close"));   // primero el final: no mueve el inicio
+    const start = range.cloneRange(); start.collapse(true); start.insertNode(mk("open"));
+  } catch (e) { /* si el rango ya no es válido, se sigue sin corchetes */ }
+}
+function clearMarks() {
+  removeBrackets();
+  for (const i of state.marks.paras) { const el = paraEl(i); if (el) unpaint(el); }
+  state.marks = { paras: [], spans: {}, terms: [] }; $("legend").hidden = true;
+}
+async function showMarks(paras) {
+  clearMarks(); const d = rdoc(); if (d) d.getSelection().removeAllRanges();
+  if (!paras || !paras.length) return;
+  state.marks.paras = paras;
+  const texts = paras.map((i) => { const el = paraEl(i); return el ? el.textContent : ""; });
+  for (const i of paras) paint(i);
+  $("legend").hidden = false;
+  try {
+    const r = await fetch("/api/annotate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texts }) });
+    if (!r.ok || state.marks.paras !== paras) return;
+    (await r.json()).items.forEach((it, k) => { state.marks.spans[paras[k]] = it.spans; paint(paras[k]); });
+    queuePlace();   // las marcas mueven el texto: recolocar las viñetas
+  } catch (e) { /* sin marcas: la lectura sigue igual */ }
+}
+const COMMON = new Set(["that", "this", "with", "from", "have", "were", "they", "them", "then", "than", "when", "what", "which",
+  "there", "their", "into", "also", "only", "very", "been", "would", "could", "should", "about", "after", "before", "while"]);
+function addAgentTerms(md) {
+  if (!state.marks.paras.length) return;
+  const found = new Set(state.marks.terms);
+  for (const re of [/\*\*([^*\n]{2,80})\*\*/g, /«([^»\n]{2,80})»/g, /`([^`\n]{2,80})`/g, /"([^"\n]{2,80})"/g, /“([^”\n]{2,80})”/g]) {
+    for (const m of md.matchAll(re)) {
+      const t = m[1].replace(/^[\s.,;:!?¿¡()\-–—]+|[\s.,;:!?¿¡()\-–—]+$/g, "");
+      const words = t.split(/\s+/);
+      // una sola palabra muy corta o muy común («and», «that») no aporta: marcaría medio párrafo
+      if (words.length === 1 && (t.length < 4 || COMMON.has(t.toLowerCase()))) continue;
+      if (t.length >= 3 && words.length <= 6 && /[a-z]/i.test(t)) found.add(t);
+    }
+  }
+  state.marks.terms = [...found].sort((a, b) => b.length - a.length).slice(0, 40);
+  for (const i of state.marks.paras) paint(i);
+}
+
+/* ---------- acciones de la ayuda ---------- */
+$("pronounce").onclick = () => { const n = makeNote("Pronunciación"); ask("Quiero escuchar cómo se pronuncia exactamente este texto: " + quoted() + ". Responde en una línea.", n); };
+$("save").onclick = () => { const n = makeNote("Vocabulario"); ask("Guarda en mi vocabulario exactamente esto: " + quoted() + ", con su significado en este contexto del libro. Después confirma en una línea.", n); };
+$("askForm").onsubmit = (e) => {
+  e.preventDefault(); const q = $("question").value.trim(); if (!q) return;
+  if (state.busy) { setStatus("Espera a que termine la ayuda en curso."); return; }
+  $("question").value = "";
+  const n = makeNote(q.length > 46 ? q.slice(0, 45) + "…" : q);
+  ask(q + " (sobre " + quoted() + "; responde breve)", n);
+};
+
+/* ---------- encabezado ---------- */
+function toggle(btn, on) { btn.setAttribute("aria-expanded", String(on)); }
+$("menuBtn").onclick = () => { const on = !$("topbar").classList.contains("menu-open"); $("topbar").classList.toggle("menu-open", on); toggle($("menuBtn"), on); };
+// Ventanitas del encabezado (Vista, Vocabulario): una abierta a la vez; un clic fuera las cierra.
+const POPS = [["viewBtn", "viewPanel"], ["vocabBtn", "vocabPanel"]];
+function openPop(btnId, on) {
+  for (const [b, p] of POPS) { const show = b === btnId && on; $(p).hidden = !show; toggle($(b), show); }
+  if (btnId === "vocabBtn" && on) refreshProfile();
+}
+for (const [b, p] of POPS) $(b).onclick = () => openPop(b, $(p).hidden);
+document.addEventListener("click", (e) => {
+  for (const [b, p] of POPS) if (!$(p).hidden && !$(p).contains(e.target) && !$(b).contains(e.target)) { $(p).hidden = true; toggle($(b), false); }
+});
+function setActivity(on) { document.body.classList.toggle("show-activity", on); toggle($("activityBtn"), on); }
+$("activityBtn").onclick = () => setActivity(!document.body.classList.contains("show-activity"));
+$("closeActivity").onclick = () => setActivity(false);
+// Tamaño del texto: escala el libro (texto plano y EPUB) y conserva el punto de lectura.
+const SCALES = [0.85, 0.92, 1, 1.1, 1.2, 1.35, 1.5, 1.7, 1.9];
+function scroller() { return state.epub ? frame().contentDocument && frame().contentDocument.scrollingElement : $("readerScroll"); }
+function setScale(v) {
+  v = SCALES.includes(v) ? v : 1;
+  const sc = scroller(), frac = sc && sc.scrollHeight ? sc.scrollTop / sc.scrollHeight : 0;
+  state.scale = v; store("rb-scale", String(v));
+  document.documentElement.style.setProperty("--scale", v);
+  themeFrame();
+  if (sc) sc.scrollTop = frac * sc.scrollHeight;
+  $("textReset").textContent = Math.round(v * 100) + "%";
+  $("textSmaller").disabled = v === SCALES[0]; $("textBigger").disabled = v === SCALES[SCALES.length - 1];
+  queuePlace();
+}
+$("textSmaller").onclick = () => setScale(SCALES[Math.max(0, SCALES.indexOf(state.scale) - 1)]);
+$("textBigger").onclick = () => setScale(SCALES[Math.min(SCALES.length - 1, SCALES.indexOf(state.scale) + 1)]);
+$("textReset").onclick = () => setScale(1);
+// Tinta electrónica: cambia la presentación (no lo que hace el agente) y se recuerda.
+function setEink(on) {
+  document.documentElement.classList.toggle("eink", on); store("rb-eink", on ? "1" : "0");
+  $("einkMode").checked = on; $("pageBar").hidden = !on;
+  themeFrame(); updatePager(); applyLayout();
+}
+$("einkMode").onchange = (e) => setEink(e.target.checked);
+// Pasar página: una pantalla menos dos renglones, sin desplazamiento suave (en tinta electrónica refrescar es lento).
+function turnPage(dir) { const sc = scroller(); if (sc) sc.scrollTop += dir * Math.max(120, sc.clientHeight - 60); }
+$("pageUp").onclick = () => turnPage(-1);
+$("pageDown").onclick = () => turnPage(1);
+function pageKeys(e) {
+  if (!EINK() || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || "") || $("modal").style.display === "flex") return;
+  if (e.key === "ArrowRight") { e.preventDefault(); turnPage(1); } else if (e.key === "ArrowLeft") { e.preventDefault(); turnPage(-1); }
+}
+document.addEventListener("keydown", pageKeys);
+$("stepMode").onchange = (e) => store("rb-steps", e.target.checked ? "1" : "0");
+$("newThread").onclick = () => { setThread(newThreadId()); closeAnalysis(); setStatus("Conversación nueva."); logLine([["sep", "── nueva conversación: " + state.thread + " ──"]], "── nueva conversación: " + state.thread + " ──"); };
+$("clearLog").onclick = () => { $("log").innerHTML = ""; state.logLines = []; };
+$("copyLog").onclick = async () => {
+  try { await navigator.clipboard.writeText(state.logLines.join("\n")); setStatus("Actividad copiada."); }
+  catch (e) { setStatus("No se pudo copiar: usa Descargar.", true); }
+};
+$("downloadLog").onclick = () => {
+  const blob = new Blob([state.logLines.join("\n") + "\n"], { type: "text/plain" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "readbetter-actividad-" + state.thread + ".log"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$("level").onchange = async (e) => {
+  if (!e.target.value) return;
+  const r = await fetch("/api/level", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ level: e.target.value }) });
+  if (r.ok) { refreshProfile(); setStatus("Nivel guardado: " + e.target.value); logLine([["n", "[store] "], ["ok", "nivel guardado: " + e.target.value]], "[store] nivel guardado: " + e.target.value); }
+};
+$("sample").onclick = async () => { const r = await fetch("/api/book/sample", { method: "POST" }); if (r.ok) renderBook(await r.json()); };
+$("file").onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  if (!/\.(txt|epub|pdf)$/i.test(f.name)) { setStatus("Formato no permitido: usa .txt, .epub o .pdf", true); return; }
+  if (f.size > 10 * 1024 * 1024) { setStatus("El archivo supera 10 MB.", true); return; }
+  const fd = new FormData(); fd.append("file", f); setStatus("Abriendo libro…");
+  const r = await fetch("/api/book/upload", { method: "POST", body: fd });
+  if (r.ok) { renderBook(await r.json()); setStatus("Libro abierto."); logLine([["n", "[libro] "], ["ok", "cargado: " + f.name]], "[libro] cargado: " + f.name); }
+  else { let d = r.statusText; try { d = (await r.json()).detail; } catch (x) {} setStatus(String(d), true); }
+};
+async function refreshProfile() {
+  const r = await fetch("/api/profile"); if (!r.ok) return; const p = await r.json();
+  $("levelText").textContent = p.level || "no indicado"; if (p.level) $("level").value = p.level;
+  const ul = $("vocab"); ul.innerHTML = "";
+  if (!p.vocab.length) { const li = document.createElement("li"); li.className = "empty"; li.textContent = "Aún no guardas palabras."; ul.appendChild(li); }
+  for (const v of p.vocab) { const li = document.createElement("li"); const b = document.createElement("b"); b.textContent = v.word; li.append(b, document.createTextNode(" — " + v.meaning_es)); ul.appendChild(li); }
+}
+
+/* ---------- inicio ---------- */
+(async () => {
+  setTheme(load("rb-theme") || "papel");
+  setScale(parseFloat(load("rb-scale")) || 1);
+  $("comicMode").checked = load("rb-comic") === "1";
+  setEink(load("rb-eink") === "1");
+  $("stepMode").checked = load("rb-steps") === "1";
+  setThread(load("rb-thread") || newThreadId());
+  const r = await fetch("/api/book"); if (r.ok) renderBook(await r.json());
+  refreshProfile();
+  logLine([["sep", "── ReadBetter listo · hilo " + state.thread + " ──"]], "── ReadBetter listo · hilo " + state.thread + " ──");
+})();
+</script>
+</body>
+</html>
