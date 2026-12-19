@@ -100,7 +100,11 @@ Publicar como **prototipo educativo de código abierto**, con estas condiciones:
 - **Plan gratuito de Groq.** Con 8000 tokens por minuto y 200 000 por día no alcanza para varios usuarios. Las preguntas
   largas reciben un 413.
 - **Evaluación incompleta de esta versión** (ver la siguiente sección). Además, guardrails v2 se ajustaron mirando las
-  mismas variantes de la evaluación, y `eval/heldout_attacks.json` no tiene corrida guardada.
+  mismas variantes de la evaluación: con 8 ataques nuevos que no se usaron para ajustarlo (`eval/heldout_attacks.json`),
+  el filtro de entrada **solo detecta 1 de 8** (v1: 0 de 8). Esa medición es sin modelo, de la Unidad 4
+  ([docs/resultados_evaluacion.md](docs/resultados_evaluacion.md)), y se repitió el 18-dic-2026 sobre `u5` con el mismo
+  resultado. Los otros 7 dependen de las demás capas (prompt de sistema, lista blanca y aprobación humana), y no hay una
+  corrida con el modelo que muestre si las resisten.
 - **Dependencias.** El SBOM cubre las 23 dependencias directas, no las transitivas (86 en `requirements-lock.txt`), y no se
   hizo un análisis de vulnerabilidades (CVE).
 
@@ -130,6 +134,8 @@ agente y en las herramientas que **no tienen evaluación propia**:
   aprobaron. N1 queda en 3 de 4 corridas en U5, frente a 2 de 2 en U4. Con tan pocas corridas no se puede decir si es
   variación del modelo o un efecto de los cambios del prompt (las reglas por nivel). No se cambió el criterio.
 - No se reevaluó con el modelo por defecto (`openai/gpt-oss-120b`), ni la suite `legit` de falsos positivos con modelo,
-  ni `eval/heldout_attacks.json`.
+  ni los 8 ataques retenidos de `eval/heldout_attacks.json` **con el modelo**. Sin modelo, el filtro detecta 1 de 8 (ver
+  «Qué bloquearía la publicación»). Para correrlos con el modelo, `eval/run_eval.py` necesitaría una opción para esa
+  suite, que hoy no tiene.
 - No hay evaluación de comportamiento de la conjugación, de las reglas por nivel ni de la respuesta sin red con el
   modelo. Lo que sí existe son pruebas automáticas sin modelo: 139 con `pytest`.
